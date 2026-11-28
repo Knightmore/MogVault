@@ -15,6 +15,7 @@
   "DaysAgo": "{0:N0} days ago",
   "RankProgress": "{0:N0} / {1:N0} to rank {2}",
   "StandingLine": "{0}: {1} ({2}%)",
+  "Ignore": "Ignore this free company (hold Ctrl and Shift and click). Its saved data is deleted and nothing about it is saved anymore. You can allow it again in the settings.",
   "Delete": "Delete this free company from MogVault (hold Ctrl and Shift and click)",
   "DeleteCurrent": "The character you are logged in with is in this free company"
 }

@@ -44,16 +44,16 @@ internal static class Columns
         ImGui.TableSetupColumn(label, (stretch ? ImGuiTableColumnFlags.WidthStretch : ImGuiTableColumnFlags.WidthFixed) | flags, stretch ? 1f : CompactWidth(widest));
     }
 
-    public static void Delete() =>
-        ImGui.TableSetupColumn("##mvDelete", ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoSort, ImGui.GetTextLineHeight());
+    public static void Delete(string id = "##mvDelete") =>
+        ImGui.TableSetupColumn(id, ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoSort, ImGui.GetTextLineHeight());
 
-    public static bool DeleteCell(string? blocked, string hint)
+    public static bool DeleteCell(string? blocked, string hint, FontAwesomeIcon icon = FontAwesomeIcon.Trash)
     {
         ImGui.TableNextColumn();
         var io = ImGui.GetIO();
         var armed = blocked is null && io.KeyCtrl && io.KeyShift;
         using (ImRaii.PushFont(UiBuilder.IconFont))
-            ImGui.TextColored(armed ? V2Palette.Danger : V2Palette.TextDim with { W = 0.45f }, FontAwesomeIcon.Trash.ToIconString());
+            ImGui.TextColored(armed ? V2Palette.Danger : V2Palette.TextDim with { W = 0.45f }, icon.ToIconString());
         if (!ImGui.IsItemHovered())
             return false;
         ImGui.SetTooltip(blocked ?? hint);

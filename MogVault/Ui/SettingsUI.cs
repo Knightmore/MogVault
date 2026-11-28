@@ -80,6 +80,18 @@ internal sealed class SettingsUI : ModuleUI
             }, 140f, T("ResetDataHint"));
         });
 
+        Widgets.Card(T("Ignored"), () =>
+        {
+            if (plugin.Config.IgnoredFreeCompanies.Count == 0)
+                Widgets.TextMuted(T("IgnoredEmpty"), true);
+            foreach (var (id, label) in plugin.Config.IgnoredFreeCompanies.ToArray())
+                Widgets.FieldRow(Names.Hidden ? NameGenerator.Next(plugin.Config.NameSeed, id, NameGenerator.Style.Company, []) : label, () =>
+                {
+                    if (Widgets.Button(T("Unignore") + $"##mvUnignore{id}", tooltip: T("UnignoreTooltip")))
+                        plugin.UnignoreFreeCompany(id);
+                }, 140f);
+        });
+
         Widgets.Card(T("Backup"), () =>
         {
             Widgets.FieldRow(T("Backups"), () =>

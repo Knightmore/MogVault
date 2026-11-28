@@ -47,6 +47,7 @@ internal sealed class VaultWriter : IDisposable
     private readonly HashSet<string> unreadable = new(StringComparer.OrdinalIgnoreCase);
     private bool savingDisabled;
     private volatile bool isLoaded;
+    private volatile HashSet<ulong> ignored = [];
     private readonly Task loop;
 
     public VaultWriter(
@@ -65,9 +66,17 @@ internal sealed class VaultWriter : IDisposable
 
     public bool IsLoaded => isLoaded;
 
+    public void Ignore(IEnumerable<ulong> ownerIds) => ignored = [.. ownerIds];
+
     public void Post(Capture capture)
     {
-        if (!channel.Writer.TryWrite(capture))
+        var owner = capture switch
+        {
+            ContainerCapture c => c.Owner.Id,
+            OwnerCapture o => o.Update.Owner.Id,
+            _ => 0ul,
+        };
+        if (ignored.Contains(owner) || !channel.Writer.TryWrite(capture))
             (capture as ContainerCapture)?.Release();
     }
 

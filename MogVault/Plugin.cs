@@ -61,6 +61,7 @@ public sealed class Plugin : IDalamudPlugin
         Query = new VaultQuery(store);
         writer = new VaultWriter(
             store, pi.GetPluginConfigDirectory(), log, OnPublished, OnLoaded, Config.ForgetFreeCompanyDays, Config.Backups ? Math.Clamp(Config.BackupDays, 1, 30) : 0);
+        writer.Ignore(Config.IgnoredFreeCompanies.Keys);
         Collections = new CollectionCatalog(data, unlocks);
         CollectionSources = new CollectionSources(data, framework, log, Collections);
         capture = new InventoryCapture(inventory, framework, clientState, playerState, addonLifecycle, gameGui, unlocks, Collections, log, writer, Query, interop);
@@ -124,6 +125,23 @@ public sealed class Plugin : IDalamudPlugin
     }
 
     internal void DeleteOwner(ulong id) => writer.Post(new DeleteCapture([id]));
+
+    internal void IgnoreFreeCompany(ulong id, string label)
+    {
+        Config.IgnoredFreeCompanies[id] = label;
+        SaveConfig();
+        writer.Ignore(Config.IgnoredFreeCompanies.Keys);
+        writer.Post(new DeleteCapture([id]));
+    }
+
+    internal void UnignoreFreeCompany(ulong id)
+    {
+        if (!Config.IgnoredFreeCompanies.Remove(id))
+            return;
+        SaveConfig();
+        writer.Ignore(Config.IgnoredFreeCompanies.Keys);
+        capture.Recapture();
+    }
 
     internal void ResetData()
     {

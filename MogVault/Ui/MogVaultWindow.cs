@@ -18,6 +18,11 @@ internal sealed class MogVaultWindow(string version, string iconPath)
 {
     private static readonly IReadOnlyList<ChangelogEntry> Changelog =
     [
+        new("1.0.0.2",
+        [
+            "Free companies can be ignored with the new block icon in the free company list. Their data is deleted and no longer saved",
+            "Ignored free companies are listed in the settings and can be allowed again there",
+        ]),
         new("1.0.0.1",
         [
             "Collection tooltips show where to get an item: vendors with location, achievements, quests, recipes, fishing and more",

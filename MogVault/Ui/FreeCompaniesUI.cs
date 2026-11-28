@@ -39,7 +39,7 @@ internal sealed class FreeCompaniesUI : ModuleUI
             return;
         }
 
-        using var table = ImRaii.Table("##mvFreeCompaniesTable", 11, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.Sortable | ImGuiTableFlags.SortTristate,
+        using var table = ImRaii.Table("##mvFreeCompaniesTable", 12, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.Sortable | ImGuiTableFlags.SortTristate,
                                        new System.Numerics.Vector2(0, ImGui.GetContentRegionAvail().Y));
         if (!table)
             return;
@@ -56,6 +56,7 @@ internal sealed class FreeCompaniesUI : ModuleUI
         Columns.Fixed(T("Founded"), "12/31/2026");
         Columns.Icon(T("Characters"), CharacterIcon, "99", compact: true);
         Columns.Icon(T("Updated"), FontAwesomeIcon.Clock, "30d ago");
+        Columns.Delete("##mvIgnore");
         Columns.Delete();
         Columns.HeadersRow();
         TableSort.Apply(ref rows, ref sortDirty, r => r.Mine, (r, column) => column switch
@@ -95,6 +96,8 @@ internal sealed class FreeCompaniesUI : ModuleUI
             if (row.Characters.Length > 0 && ImGui.IsItemHovered())
                 ImGui.SetTooltip(string.Join('\n', row.Characters));
             Cell(GameText.Age(row.Updated));
+            if (Columns.DeleteCell(null, T("Ignore"), FontAwesomeIcon.Ban))
+                Plugin.P!.IgnoreFreeCompany(row.Id, $"{Plugin.P!.Query.Current.Find(row.Id)?.Name ?? row.Name} ({row.World})");
             if (Columns.DeleteCell(row.Mine ? T("DeleteCurrent") : null, T("Delete")))
                 Plugin.P!.DeleteOwner(row.Id);
         }

@@ -10,6 +10,8 @@ public sealed class Configuration : IPluginConfiguration
 
     public int ForgetFreeCompanyDays { get; set; }
 
+    public Dictionary<ulong, string> IgnoredFreeCompanies { get; set; } = [];
+
     public bool Backups { get; set; } = true;
 
     public int BackupDays { get; set; } = 7;
