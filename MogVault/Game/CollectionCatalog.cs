@@ -93,7 +93,7 @@ internal sealed class CollectionCatalog
                 var iconId = icon(r) is var own and not 0 && IconExists(own) ? own : item?.Icon ?? 0u;
                 if (iconId == 0 && kind == CollectionKind.Orchestrion)
                     iconId = OrchestrionRollIcon;
-                return new CollectionEntry(r.RowId, name(r), iconId, item?.RowId ?? 0);
+                return new CollectionEntry(r.RowId, name(r), iconId, item?.RowId ?? 0, links.Value.Marketable.Contains((kind, r.RowId)));
             }).OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToArray()));
     }
 
@@ -103,6 +103,7 @@ internal sealed class CollectionCatalog
         var display = new Dictionary<(CollectionKind, uint), Item>();
         var byItem = new Dictionary<uint, (CollectionKind, uint)>();
         var byRow = new Dictionary<(CollectionKind, uint), List<uint>>();
+        var marketable = new HashSet<(CollectionKind, uint)>();
         foreach (var item in data.GetExcelSheet<Item>())
         {
             if (item.ItemAction.ValueNullable is not { } action || !sources.TryGetValue(action.Action.RowId, out var source))
@@ -115,10 +116,12 @@ internal sealed class CollectionCatalog
             {
                 display.TryAdd((source.Kind, rowId), item);
                 (CollectionsMarshal.GetValueRefOrAddDefault(byRow, (source.Kind, rowId), out _) ??= []).Add(item.RowId);
+                if (item.ItemSearchCategory.RowId != 0)
+                    marketable.Add((source.Kind, rowId));
             }
         }
 
-        return new ItemLinks(display, byItem, byRow.ToDictionary(p => p.Key, p => p.Value.ToArray()));
+        return new ItemLinks(display, byItem, byRow.ToDictionary(p => p.Key, p => p.Value.ToArray()), marketable);
     }
 
     private static bool IconExists(uint iconId) =>
@@ -129,10 +132,11 @@ internal sealed class CollectionCatalog
     private sealed record ItemLinks(
         Dictionary<(CollectionKind Kind, uint RowId), Item> Display,
         Dictionary<uint, (CollectionKind Kind, uint RowId)> ByItem,
-        Dictionary<(CollectionKind Kind, uint RowId), uint[]> ByRow);
+        Dictionary<(CollectionKind Kind, uint RowId), uint[]> ByRow,
+        HashSet<(CollectionKind Kind, uint RowId)> Marketable);
 }
 
 internal sealed record CollectionSource(
     CollectionKind Kind, uint[] RowIds, uint UnlockAction, Dictionary<uint, uint[]> RowsByKey, Func<byte[]> ReadUnlocked, Lazy<CollectionEntry[]> Entries);
 
-internal sealed record CollectionEntry(uint RowId, string Name, uint IconId, uint ItemId);
+internal sealed record CollectionEntry(uint RowId, string Name, uint IconId, uint ItemId, bool Marketable);

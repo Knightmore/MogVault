@@ -18,6 +18,10 @@ internal sealed class MogVaultWindow(string version, string iconPath)
 {
     private static readonly IReadOnlyList<ChangelogEntry> Changelog =
     [
+        new("1.0.0.3",
+        [
+            "Collections can be filtered by marketable and not marketable",
+        ]),
         new("1.0.0.2",
         [
             "Free companies can be ignored with the new block icon in the free company list. Their data is deleted and no longer saved",

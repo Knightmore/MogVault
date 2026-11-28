@@ -27,6 +27,7 @@ internal sealed class CollectionsUI : ModuleUI
     private ulong detailOwner;
     private int detailKind;
     private int filter;
+    private int market;
     private bool cardArt;
     private string search = string.Empty;
     private object? detailState;
@@ -147,16 +148,9 @@ internal sealed class CollectionsUI : ModuleUI
         }
 
         ImGui.SameLine();
-        string[] filters = [T("ShowAll"), T("ShowOwned"), T("ShowMissing")];
-        ImGui.SetNextItemWidth(Fit.Combo(130, filters));
-        using (var combo = ImRaii.Combo("##mvCollectionFilter", filters[filter]))
-        {
-            if (combo)
-                for (var i = 0; i < filters.Length; i++)
-                    if (ImGui.Selectable(filters[i], filter == i))
-                        filter = i;
-        }
-
+        Choice("##mvCollectionFilter", [T("ShowAll"), T("ShowOwned"), T("ShowMissing")], ref filter);
+        ImGui.SameLine();
+        Choice("##mvCollectionMarket", [T("MarketAny"), T("Marketable"), T("NotMarketable")], ref market);
         ImGui.SameLine();
         Widgets.SearchField("##mvCollectionSearch", ref search, T("SearchHint"), Widgets.Px(220));
         if (sources[detailKind].Kind == CollectionKind.TripleTriadCards)
@@ -186,9 +180,20 @@ internal sealed class CollectionsUI : ModuleUI
         DrawGrid(snapshot);
     }
 
+    private static void Choice(string id, string[] options, ref int selected)
+    {
+        ImGui.SetNextItemWidth(Fit.Combo(130, options));
+        using var combo = ImRaii.Combo(id, options[selected]);
+        if (!combo)
+            return;
+        for (var i = 0; i < options.Length; i++)
+            if (ImGui.Selectable(options[i], selected == i))
+                selected = i;
+    }
+
     private void RefreshDetails(Snapshot snapshot, CollectionSource source)
     {
-        var state = (Names.Key(snapshot), detailOwner, source.Kind, filter, search);
+        var state = (Names.Key(snapshot), detailOwner, source.Kind, filter, market, search);
         if (state.Equals(detailState))
             return;
         detailState = state;
@@ -205,6 +210,8 @@ internal sealed class CollectionsUI : ModuleUI
             if (owners > 0)
                 ownedCount++;
             if (filter == 1 && owners == 0 || filter == 2 && owners == holders.Length)
+                continue;
+            if (market == 1 && !entry.Marketable || market == 2 && entry.Marketable)
                 continue;
             if (search.Length > 0 && !entry.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
                 continue;
