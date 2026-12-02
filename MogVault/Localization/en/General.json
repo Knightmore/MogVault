@@ -34,6 +34,10 @@
   "Container.FreeCompanyCrystals": "FC crystals",
   "Container.GlamourDresser": "Glamour dresser",
   "Container.Armoire": "Armoire",
+  "Container.HousingInterior": "House interior",
+  "Container.HousingExterior": "House exterior",
+  "Container.HousingInteriorStoreroom": "House interior store room",
+  "Container.HousingExteriorStoreroom": "House exterior store room",
   "Tooltip.Stored": "MogVault: {0} stored",
   "Tooltip.More": "+{0} more locations"
 }

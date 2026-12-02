@@ -120,6 +120,7 @@ internal sealed partial class InventoryCapture : IDisposable
     {
         suspended = false;
         loginAt = Environment.TickCount64;
+        houseLeftAt = loginAt;
         collectionsDirty = true;
         Schedule(Group.Player);
     }
@@ -139,6 +140,7 @@ internal sealed partial class InventoryCapture : IDisposable
 
         var now = Environment.TickCount64;
         TrackSummonedRetainer(now);
+        TrackHouseItems(now);
 
         var saddlebags = SaddlebagsLoaded();
         if (saddlebags && !saddlebagsLoaded && Player() is { } player)
@@ -183,7 +185,7 @@ internal sealed partial class InventoryCapture : IDisposable
             {
                 var type = (InventoryType)e.Item.ContainerType;
                 var kind = ContainerKinds.Categorize((ushort)type);
-                if (kind == ContainerType.Unknown)
+                if (kind == ContainerType.Unknown || ContainerKinds.IsHousing(kind))
                     continue;
                 if (ContainerKinds.IsRetainer(kind))
                     retainer = true;
@@ -278,7 +280,7 @@ internal sealed partial class InventoryCapture : IDisposable
         return false;
     }
 
-    private bool CaptureOne(OwnerInfo owner, RetainerInfo? retainer, InventoryType type)
+    private bool CaptureOne(OwnerInfo owner, RetainerInfo? retainer, InventoryType type, ulong houseId = 0)
     {
         if (Array.IndexOf(SaddlebagTypes, type) >= 0 && !SaddlebagsLoaded())
             return false;
@@ -286,7 +288,7 @@ internal sealed partial class InventoryCapture : IDisposable
         var buffer = CopyContainer(type, out var count, out var extras, out var extraCount);
         if (buffer is null)
             return false;
-        writer.Post(new ContainerCapture(owner, retainer, (ushort)type, DateTime.UtcNow.Ticks, buffer, count, extras, extraCount));
+        writer.Post(new ContainerCapture(owner, retainer, (ushort)type, DateTime.UtcNow.Ticks, buffer, count, extras, extraCount, houseId));
         return true;
     }
 

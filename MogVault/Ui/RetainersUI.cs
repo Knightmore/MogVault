@@ -1,4 +1,3 @@
-using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
@@ -18,7 +17,6 @@ internal sealed class RetainersUI : ModuleUI
     private const int BagSlots = 175;
     private const uint InventoryIcon = 2;
     private const uint VentureItem = 21072;
-    private const uint HqItemOffset = 1000000;
     private static readonly (ContainerType Type, string Title)[] SectionTypes =
     [
         (ContainerType.RetainerBag, "SectionBags"),
@@ -31,7 +29,7 @@ internal sealed class RetainersUI : ModuleUI
     private Row[] rows = [];
     private bool sortDirty;
     private readonly HashSet<ulong> expanded = [];
-    private readonly Dictionary<ulong, Section[]> contents = [];
+    private readonly Dictionary<ulong, ItemSections.Section[]> contents = [];
 
     public override string Name => "Retainers";
     public override Enum Category => MogVaultCategory.Retainers;
@@ -138,41 +136,14 @@ internal sealed class RetainersUI : ModuleUI
         DrawContents(row);
     }
 
-    private void DrawContents(Row row)
-    {
-        var sections = Contents(row);
-        var clipMin = ImGui.GetWindowDrawList().GetClipRectMin();
-        var clipMax = ImGui.GetWindowDrawList().GetClipRectMax();
-        var start = ImGui.GetCursorScreenPos();
-        var right = ImGui.GetWindowPos().X + ImGui.GetWindowContentRegionMax().X;
-        ImGui.PushClipRect(new Vector2(clipMin.X, clipMin.Y), new Vector2(right, clipMax.Y), false);
-        if (sections.Length == 0)
-            Widgets.TextMuted(T("NoItems"));
-        foreach (var section in sections)
-        {
-            Widgets.TextMuted(string.Format(T(section.Title), section.Items.Length));
-            IconGrid.Flow($"##mvRetainerItems{row.RetainerId}{section.Title}", section.Items.Length, right - start.X,
-                i => new IconCell(section.Items[i].IconId, Badge: section.Items[i].Qty > 1 ? section.Items[i].Qty.ToString("N0") : null),
-                i => GameItemTooltip.ShowOnHover(section.Items[i].Hq ? section.Items[i].ItemId + HqItemOffset : section.Items[i].ItemId));
-        }
+    private void DrawContents(Row row) =>
+        ItemSections.Draw($"##mvRetainerItems{row.RetainerId}", Contents(row), T("NoItems"));
 
-        ImGui.PopClipRect();
-    }
-
-    private Section[] Contents(Row row)
+    private ItemSections.Section[] Contents(Row row)
     {
         if (contents.TryGetValue(row.RetainerId, out var cached))
             return cached;
-        var owner = Plugin.P!.Query.Current.Find(row.OwnerId);
-        var sections = SectionTypes
-            .Select(t => new Section(t.Title, [.. (owner?.Containers ?? [])
-                .Where(c => c.RetainerId == row.RetainerId && c.Type == t.Type)
-                .SelectMany(c => c.Stacks.Select(s => (Stack: s, Qty: c.QuantityOf(s))))
-                .GroupBy(x => x.Stack.ItemIdHq)
-                .Select(g => new Entry(g.First().Stack.ItemId, g.First().Stack.IsHq, g.Sum(x => x.Qty), GameText.Item(g.First().Stack.ItemId), GameText.ItemIcon(g.First().Stack.ItemId)))
-                .OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)]))
-            .Where(s => s.Items.Length > 0)
-            .ToArray();
+        var sections = ItemSections.Build(Plugin.P!.Query.Current.Find(row.OwnerId), row.RetainerId, SectionTypes.Select(t => (t.Type, T(t.Title))));
         contents[row.RetainerId] = sections;
         return sections;
     }
@@ -212,8 +183,5 @@ internal sealed class RetainersUI : ModuleUI
 
     private sealed record Row(string Character, string Retainer, string Job, long Gil, RetainerDetails? Details, long Updated, bool Unavailable, bool Mine, ulong OwnerId, ulong RetainerId);
 
-    private sealed record Section(string Title, Entry[] Items);
-
-    private sealed record Entry(uint ItemId, bool Hq, long Qty, string Name, uint IconId);
 }
 

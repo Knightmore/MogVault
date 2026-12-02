@@ -355,11 +355,12 @@ internal sealed class IpcService : IDisposable
         for (var i = 0; i < hits.Count; i++)
         {
             var (owner, container, stack, outfitId) = hits[i];
+            var retainerId = container.HouseId == 0 ? container.RetainerId : 0;
             dtos[i] = new ItemLocationDto(
                 stack.ItemId, stack.IsHq, hits[i].Quantity,
                 owner.Id, owner.Name, owner.WorldId, owner.Kind == OwnerKind.FreeCompany,
-                container.RetainerId, container.RetainerId == 0 ? null : owner.RetainerName(container.RetainerId),
-                container.Type, container.InventoryType, stack.Slot,
+                retainerId, retainerId == 0 ? null : owner.RetainerName(retainerId),
+                container.HouseId == 0 ? container.Type : ContainerType.Unknown, container.InventoryType, stack.Slot,
                 new DateTime(container.LastUpdatedTicks, DateTimeKind.Utc),
                 container.TryGetExtra(stack, out var extra) ? ToDto(extra) : null,
                 outfitId);

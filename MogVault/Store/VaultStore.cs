@@ -1,8 +1,10 @@
 namespace MogVault.Store;
 
-public sealed record ContainerUpdate(OwnerInfo Owner, RetainerInfo? Retainer, ushort InventoryType, long Ticks, Stack[] Stacks, StackExtra[] Extras)
+public sealed record ContainerUpdate(OwnerInfo Owner, RetainerInfo? Retainer, ushort InventoryType, long Ticks, Stack[] Stacks, StackExtra[] Extras, ulong HouseId = 0)
 {
     public ulong RetainerId => Retainer?.Id ?? 0;
+
+    public ulong SubId => Retainer?.Id ?? HouseId;
 }
 
 public sealed record OwnerUpdate(
@@ -58,8 +60,11 @@ public sealed class VaultStore
         if (o is { AllRetainers: true, Retainers: { } current })
         {
             retainers = Array.FindAll(retainers, r => Array.Exists(current, x => x.Id == r.Id));
-            containers = Array.FindAll(containers, x => x.RetainerId == 0 || Array.Exists(current, r => r.Id == x.RetainerId));
+            containers = Array.FindAll(containers, x => x.RetainerId == 0 || x.HouseId != 0 || Array.Exists(current, r => r.Id == x.RetainerId));
         }
+
+        if (o.Houses is { Houses.Length: > 0 } houses)
+            containers = Array.FindAll(containers, x => x.HouseId == 0 || Array.Exists(houses.Houses, h => h.Id == x.HouseId));
 
         foreach (var r in o.Retainers ?? [])
             retainers = WithRetainer(retainers, r);
@@ -108,7 +113,7 @@ public sealed class VaultStore
 
     internal static CharacterData WithContainer(CharacterData c, ContainerUpdate u)
     {
-        var retainerId = u.RetainerId;
+        var retainerId = u.SubId;
         var containers = c.Containers;
         var i = Array.FindIndex(containers, x => x.RetainerId == retainerId && x.InventoryType == u.InventoryType);
         var newContainers = new ContainerData[i >= 0 ? containers.Length : containers.Length + 1];

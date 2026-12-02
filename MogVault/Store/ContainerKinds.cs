@@ -27,8 +27,16 @@ public static class ContainerKinds
         22001 => ContainerType.FreeCompanyCrystals,
         GlamourDresser => ContainerType.GlamourDresser,
         Armoire => ContainerType.Armoire,
+        25000 or 25001 or 25200 => ContainerType.HousingExterior,
+        >= 25002 and <= 25014 => ContainerType.HousingInterior,
+        >= 27001 and <= 27011 => ContainerType.HousingInteriorStoreroom,
+        27000 or 27200 => ContainerType.HousingExteriorStoreroom,
         _ => ContainerType.Unknown,
     };
+
+    public static bool IsHousing(ContainerType type) => type is
+        ContainerType.HousingInterior or ContainerType.HousingExterior or
+        ContainerType.HousingInteriorStoreroom or ContainerType.HousingExteriorStoreroom;
 
     public static bool IsRetainer(ContainerType type) => type is
         ContainerType.RetainerBag or ContainerType.RetainerEquipped or ContainerType.RetainerGil or
@@ -38,7 +46,8 @@ public static class ContainerKinds
         ContainerType.FreeCompanyChest or ContainerType.FreeCompanyGil or ContainerType.FreeCompanyCrystals;
 
     public static bool BelongsTo(OwnerKind owner, ContainerData container) =>
-        IsRetainer(container.Type) == (container.RetainerId != 0) &&
-        IsFreeCompany(container.Type) == (owner == OwnerKind.FreeCompany);
+        IsHousing(container.Type)
+            ? container.RetainerId != 0
+            : IsRetainer(container.Type) == (container.RetainerId != 0) && IsFreeCompany(container.Type) == (owner == OwnerKind.FreeCompany);
 }
 

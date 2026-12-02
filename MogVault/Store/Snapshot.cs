@@ -16,6 +16,8 @@ public sealed record ContainerData(ulong RetainerId, ushort InventoryType, long 
 {
     public ContainerType Type => ContainerKinds.Categorize(InventoryType);
 
+    public ulong HouseId => ContainerKinds.IsHousing(Type) ? RetainerId : 0;
+
     public bool TryGetExtra(in Stack stack, out StackExtra extra)
     {
         if ((stack.Flags & StackFlags.HasExtra) != 0)

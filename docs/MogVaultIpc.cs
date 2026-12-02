@@ -201,6 +201,10 @@ public enum ContainerType : byte
     FreeCompanyCrystals,
     GlamourDresser,
     Armoire,
+    HousingInterior,
+    HousingExterior,
+    HousingInteriorStoreroom,
+    HousingExteriorStoreroom,
 }
 
 public enum CollectionKind : byte

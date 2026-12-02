@@ -14,14 +14,15 @@ internal sealed record DeleteCapture(ulong[]? OwnerIds) : Capture;
 
 internal sealed record ContainerCapture(
     OwnerInfo Owner, RetainerInfo? Retainer, ushort InventoryType, long Ticks,
-    Stack[] Buffer, int Count, StackExtra[]? ExtraBuffer, int ExtraCount) : Capture
+    Stack[] Buffer, int Count, StackExtra[]? ExtraBuffer, int ExtraCount, ulong HouseId = 0) : Capture
 {
-    public (ulong Owner, ulong Retainer, ushort Type) Key => (Owner.Id, Retainer?.Id ?? 0, InventoryType);
+    public (ulong Owner, ulong Retainer, ushort Type) Key => (Owner.Id, Retainer?.Id ?? HouseId, InventoryType);
 
     public ContainerUpdate ToUpdate() => new(
         Owner, Retainer, InventoryType, Ticks,
         Buffer.AsSpan(0, Count).ToArray(),
-        ExtraBuffer is null ? [] : ExtraBuffer.AsSpan(0, ExtraCount).ToArray());
+        ExtraBuffer is null ? [] : ExtraBuffer.AsSpan(0, ExtraCount).ToArray(),
+        HouseId);
 
     public void Release()
     {

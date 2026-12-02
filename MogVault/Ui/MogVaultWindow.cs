@@ -18,6 +18,11 @@ internal sealed class MogVaultWindow(string version, string iconPath)
 {
     private static readonly IReadOnlyList<ChangelogEntry> Changelog =
     [
+        new("1.0.0.4",
+        [
+            "Houses show their interior, exterior and store room items. Open the furnishing list or store room in the housing menu once to save them",
+            "Furnishings show up in item search and item tooltips",
+        ]),
         new("1.0.0.3",
         [
             "Collections can be filtered by marketable and not marketable",

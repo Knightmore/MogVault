@@ -181,7 +181,7 @@ internal sealed class FreeCompaniesUI : ModuleUI
                     .Select(c => Names.Owner(snapshot, c))
                     .Order(StringComparer.CurrentCultureIgnoreCase)
                     .ToArray();
-                long? chestGil = fc.Containers.Length == 0 ? null : query.GetItemCount(Gil, null, fc.Id, includeRetainers: false);
+                long? chestGil = !fc.Containers.Any(c => ContainerKinds.IsFreeCompany(c.Type)) ? null : query.GetItemCount(Gil, null, fc.Id, includeRetainers: false);
                 return new Row(
                     fc.Id, Names.Owner(snapshot, fc), GameText.World(fc.WorldId),
                     profile?.Rank,

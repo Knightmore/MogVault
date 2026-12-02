@@ -17,6 +17,7 @@ Repo: https://puni.sh/api/repository/knightmore
 * Free companies with rank, Grand Company standing, members, chest gil and credits
 * Submersible and airship return timers
 * Houses of your characters and free companies with the last time you went inside, so no estate gets demolished by surprise
+* Furnishings and store room of every house you or your free company own
 * Daily backups that stay on your computer
 * Delete single characters and free companies or wipe all saved data
 * Hide names option that replaces every name with an invented one for screenshots

@@ -170,6 +170,8 @@ internal sealed class ItemSearch(IDataManager data, VaultQuery query)
         var where = outfitId != 0 && OutfitCatalog.Find(outfitId) is { } outfit ? $"{TypeName(type)} ({outfit.Name})" : TypeName(type);
         if (retainerId == 0)
             return $"{who} > {where}";
+        if (ContainerKinds.IsHousing(type))
+            return $"{who} > {HousesUI.Label(owner, retainerId)} > {where}";
         var retainer = owner.RetainerName(retainerId) ?? "Retainer";
         if (tooltip)
             return $"{who} > {retainer}";
