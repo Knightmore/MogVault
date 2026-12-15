@@ -18,6 +18,10 @@ internal sealed class MogVaultWindow(string version, string iconPath)
 {
     private static readonly IReadOnlyList<ChangelogEntry> Changelog =
     [
+        new("1.0.0.5",
+        [
+            "Added Compact spacing and Use Dalamud theme to the Appearance menu",
+        ]),
         new("1.0.0.4",
         [
             "Houses show their interior, exterior and store room items. Open the furnishing list or store room in the housing menu once to save them",
