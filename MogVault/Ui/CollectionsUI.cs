@@ -1,13 +1,16 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using Dalamud.Interface.ImGuiNotification;
 using Dalamud.Interface.Utility.Raii;
 using MogVault.Contract;
 using MogVault.Game;
 using MogVault.Store;
+using Underlings.IPC;
 using Underlings.Modules;
 using Underlings.Ui;
 using Underlings.Ui.V2;
+using UnderlingsSvc = Underlings.Svc;
 
 namespace MogVault.Ui;
 
@@ -17,6 +20,7 @@ internal sealed class CollectionsUI : ModuleUI
     private const int MaxOwnersInTooltip = 12;
     private const int MaxSourcesInTooltip = 8;
     private const uint CardArtIcon = 88000;
+    private const int MaxShopRows = 500;
 
     private long rowsKey = -1;
     private (string Name, ulong Id, int[] Owned)[] rows = [];
@@ -35,6 +39,7 @@ internal sealed class CollectionsUI : ModuleUI
     private CharacterData[] holders = [];
     private int ownedCount;
     private int totalCount;
+    private (uint ItemId, uint AmountToBuy)[]? toBuy;
 
     public override string Name => "Collections";
     public override Enum Category => MogVaultCategory.Characters;
@@ -159,6 +164,12 @@ internal sealed class CollectionsUI : ModuleUI
             Widgets.Checkbox(T("CardArt") + "##mvCardArt", ref cardArt);
         }
 
+        if (KnightshopperIpc.CanOpenImportPreview)
+        {
+            ImGui.SameLine();
+            DrawShopButton(sources[detailKind]);
+        }
+
         using (var kinds = ImRaii.TabBar("##mvCollectionKinds"))
         {
             if (kinds)
@@ -180,6 +191,20 @@ internal sealed class CollectionsUI : ModuleUI
         DrawGrid(snapshot);
     }
 
+    private void DrawShopButton(CollectionSource source)
+    {
+        var tooltip = toBuy is null ? T("SourcesLoading") : toBuy.Length == 0 ? T("ShopNothing") : string.Format(T("ShopTooltip"), toBuy.Length);
+        if (!Widgets.Button(T("Shop") + "##mvShop", icon: FontAwesomeIcon.ShoppingCart, enabled: toBuy is { Length: > 0 }, tooltip: tooltip))
+            return;
+        KnightshopperIpc.OpenImportPreviewAsync($"MogVault {T(source.Kind.ToString())}", toBuy![..Math.Min(toBuy.Length, MaxShopRows)])
+                        .ContinueWith(t =>
+                        {
+                            var message = t.IsCompletedSuccessfully ? t.Result.Result == 0 ? null : t.Result.Message : t.Exception?.GetBaseException().Message;
+                            if (message is not null)
+                                UnderlingsSvc.NotificationManager.AddNotification(new Notification { Title = Plugin.Name, Content = message, Type = NotificationType.Warning });
+                        });
+    }
+
     private static void Choice(string id, string[] options, ref int selected)
     {
         ImGui.SetNextItemWidth(Fit.Combo(130, options));
@@ -193,7 +218,8 @@ internal sealed class CollectionsUI : ModuleUI
 
     private void RefreshDetails(Snapshot snapshot, CollectionSource source)
     {
-        var state = (Names.Key(snapshot), detailOwner, source.Kind, filter, market, search);
+        var sold = Plugin.P!.CollectionSources.Sold();
+        var state = (Names.Key(snapshot), detailOwner, source.Kind, filter, market, search, sold is null);
         if (state.Equals(detailState))
             return;
         detailState = state;
@@ -202,6 +228,7 @@ internal sealed class CollectionsUI : ModuleUI
         var sets = holders.Select(c => c.Collections!.Get(source.Kind)).ToArray();
         var entries = source.Entries.Value;
         var list = new List<(CollectionEntry, int)>(entries.Length);
+        var buy = new List<(uint, uint)>();
         ownedCount = 0;
         totalCount = entries.Length;
         foreach (var entry in entries)
@@ -209,6 +236,8 @@ internal sealed class CollectionsUI : ModuleUI
             var owners = sets.Count(s => s is not null && s.Has(entry.RowId));
             if (owners > 0)
                 ownedCount++;
+            if (owners < holders.Length && sold is not null && Array.Find(Plugin.P!.Collections.ItemsFor(source.Kind, entry.RowId), sold.Contains) is var item and not 0)
+                buy.Add((item, (uint)(holders.Length - owners)));
             if (filter == 1 && owners == 0 || filter == 2 && owners == holders.Length)
                 continue;
             if (market == 1 && !entry.Marketable || market == 2 && entry.Marketable)
@@ -219,6 +248,7 @@ internal sealed class CollectionsUI : ModuleUI
         }
 
         shown = [.. list];
+        toBuy = sold is null ? null : [.. buy];
     }
 
     private void DrawGrid(Snapshot snapshot)

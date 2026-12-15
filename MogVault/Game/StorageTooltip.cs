@@ -1,11 +1,10 @@
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Game.Text;
-using Dalamud.Game.Text.SeStringHandling;
-using Dalamud.Game.Text.SeStringHandling.Payloads;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel.Sheets;
+using Lumina.Text;
 using MogVault.Contract;
 using MogVault.Query;
 using MogVault.Ui;
@@ -95,8 +94,10 @@ internal sealed unsafe class StorageTooltip : IDisposable
 
         var snapshot = query.Current;
         var current = currentCharacterId();
+        var config = Plugin.P!.Config;
+        var only = config.TooltipOnlyCurrent;
         var lines = query.FindItem(itemId)
-            .Where(h => h.Container.Type != ContainerType.RetainerMarket)
+            .Where(h => h.Container.Type != ContainerType.RetainerMarket && (!only || h.Owner.Id == current))
             .GroupBy(h => (h.Owner, h.Container.RetainerId, Type: h.Container.RetainerId == 0 || h.Container.HouseId != 0 ? h.Container.Type : ContainerType.RetainerBag, h.Stack.IsHq, h.OutfitId))
             .Select(g => (g.Key, Qty: g.Sum(h => h.Quantity)))
             .OrderBy(l => l.Key.Owner.Id != current ? 2 : l.Key.RetainerId == 0 ? 0 : 1)
@@ -108,18 +109,26 @@ internal sealed unsafe class StorageTooltip : IDisposable
         var worlds = data.GetExcelSheet<World>();
         var builder = new SeStringBuilder();
         if (separate)
-            builder.Add(NewLinePayload.Payload).Add(NewLinePayload.Payload);
-        builder.AddText(string.Format(Loc.G("Tooltip.Stored"), lines.Sum(l => l.Qty).ToString("N0")));
-        builder.AddUiForeground(LineColor);
+            builder.AppendNewLine().AppendNewLine();
+        var total = lines.Sum(l => l.Qty).ToString("N0");
+        builder.Append(only ? string.Format(Loc.G("Tooltip.StoredBy"), ItemSearch.Who(snapshot, lines[0].Key.Owner, worlds, true), total) : string.Format(Loc.G("Tooltip.Stored"), total));
+        if (config.TooltipColor is { } color)
+            builder.PushColorRgba(color);
+        else
+            builder.PushColorType(LineColor);
         foreach (var ((owner, retainerId, containerType, hq, outfitId), qty) in lines.Take(MaxLines))
         {
             var quality = hq ? " " + SeIconChar.HighQuality.ToIconString() : string.Empty;
-            builder.Add(NewLinePayload.Payload).AddText($"{ItemSearch.Location(snapshot, owner, retainerId, containerType, worlds, true, outfitId)}: {qty:N0}{quality}");
+            var place = only ? ItemSearch.Place(snapshot, owner, retainerId, containerType, true, outfitId) : ItemSearch.Location(snapshot, owner, retainerId, containerType, worlds, true, outfitId);
+            builder.AppendNewLine().Append($"{place}: {qty:N0}{quality}");
         }
 
         if (lines.Length > MaxLines)
-            builder.Add(NewLinePayload.Payload).AddText(string.Format(Loc.G("Tooltip.More"), lines.Length - MaxLines));
-        builder.AddUiForegroundOff();
-        return builder.Build().Encode();
+            builder.AppendNewLine().Append(string.Format(Loc.G("Tooltip.More"), lines.Length - MaxLines));
+        if (config.TooltipColor is not null)
+            builder.PopColor();
+        else
+            builder.PopColorType();
+        return builder.ToArray();
     }
 }

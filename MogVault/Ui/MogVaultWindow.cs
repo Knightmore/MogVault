@@ -18,6 +18,11 @@ internal sealed class MogVaultWindow(string version, string iconPath)
 {
     private static readonly IReadOnlyList<ChangelogEntry> Changelog =
     [
+        new("1.0.0.6",
+        [
+            "Added Buy missing to collections. It sends missing items sold in shops to Knightshopper",
+            "Added Hide names in tooltips, Only this character and Tooltip color to the tooltip settings",
+        ]),
         new("1.0.0.5",
         [
             "Added Compact spacing and Use Dalamud theme to the Appearance menu",

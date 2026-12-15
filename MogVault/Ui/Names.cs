@@ -11,11 +11,13 @@ internal static class Names
 
     public static long Key(Snapshot snapshot) => HashCode.Combine(snapshot.Version, Hidden, Plugin.P?.Config.NameSeed);
 
-    public static string Owner(Snapshot snapshot, CharacterData owner) =>
-        Hidden && Get(snapshot).Names.TryGetValue((owner.Id, 0), out var alias) ? alias : owner.Name;
+    public static bool TooltipHidden => Plugin.P?.Config.HideTooltipNames == true;
 
-    public static string Retainer(Snapshot snapshot, ulong retainerId, string name) =>
-        Hidden && Get(snapshot).Names.TryGetValue((retainerId, 0), out var alias) ? alias : name;
+    public static string Owner(Snapshot snapshot, CharacterData owner, bool? hide = null) =>
+        (hide ?? Hidden) && Get(snapshot).Names.TryGetValue((owner.Id, 0), out var alias) ? alias : owner.Name;
+
+    public static string Retainer(Snapshot snapshot, ulong retainerId, string name, bool? hide = null) =>
+        (hide ?? Hidden) && Get(snapshot).Names.TryGetValue((retainerId, 0), out var alias) ? alias : name;
 
     public static string Vessel(Snapshot snapshot, CharacterData freeCompany, Vessel vessel) =>
         Hidden && Get(snapshot).Names.TryGetValue((freeCompany.Id, VesselKey(vessel)), out var alias) ? alias : vessel.Name;

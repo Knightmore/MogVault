@@ -1,16 +1,26 @@
 using Dalamud.Bindings.ImGui;
+using System.Numerics;
 using Dalamud.Interface;
+using Lumina.Excel.Sheets;
 using Underlings.Modules;
 using Underlings.Ui.V2;
+using UnderlingsSvc = Underlings.Svc;
 
 namespace MogVault.Ui;
 
 [Module]
 internal sealed class SettingsUI : ModuleUI
 {
+    private const uint TooltipColorRow = 3;
+
     public override string Name => "Settings";
     public override Enum Category => MogVaultCategory.Settings;
     public override FontAwesomeIcon Icon => FontAwesomeIcon.Cog;
+
+    private static Vector4 DefaultTooltipColor =>
+        UnderlingsSvc.Data.GetExcelSheet<UIColor>().GetRowOrDefault(TooltipColorRow) is { } row
+            ? new Vector4(row.Dark >> 24 & 0xFF, row.Dark >> 16 & 0xFF, row.Dark >> 8 & 0xFF, 0xFF) / 0xFF
+            : Vector4.One;
 
     public override void Draw()
     {
@@ -37,6 +47,38 @@ internal sealed class SettingsUI : ModuleUI
                 }
             }, 140f, T("ItemTooltipsHint"));
 
+            if (plugin.Config.ItemTooltips)
+            {
+                Widgets.FieldRow(T("TooltipOnlyCurrent"), () =>
+                {
+                    var only = plugin.Config.TooltipOnlyCurrent;
+                    if (Widgets.Switch("##mvTooltipOnlyCurrent", ref only))
+                    {
+                        plugin.Config.TooltipOnlyCurrent = only;
+                        plugin.SaveConfig();
+                    }
+                }, 140f, T("TooltipOnlyCurrentHint"));
+
+                Widgets.FieldRow(T("TooltipColor"), () =>
+                {
+                    var color = plugin.Config.TooltipColor ?? DefaultTooltipColor;
+                    if (ImGui.ColorEdit4("##mvTooltipColor", ref color, ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.NoAlpha))
+                    {
+                        plugin.Config.TooltipColor = color with { W = 1 };
+                        plugin.SaveConfig();
+                    }
+
+                    if (plugin.Config.TooltipColor is null)
+                        return;
+                    ImGui.SameLine();
+                    if (Widgets.Button(T("TooltipColorReset") + "##mvTooltipColorReset"))
+                    {
+                        plugin.Config.TooltipColor = null;
+                        plugin.SaveConfig();
+                    }
+                }, 140f, T("TooltipColorHint"));
+            }
+
             Widgets.FieldRow(T("HideNames"), () =>
             {
                 var hide = plugin.Config.HideNames;
@@ -47,7 +89,17 @@ internal sealed class SettingsUI : ModuleUI
                 }
             }, 140f, T("HideNamesHint"));
 
-            if (!plugin.Config.HideNames)
+            Widgets.FieldRow(T("HideTooltipNames"), () =>
+            {
+                var hide = plugin.Config.HideTooltipNames;
+                if (Widgets.Switch("##mvHideTooltipNames", ref hide))
+                {
+                    plugin.Config.HideTooltipNames = hide;
+                    plugin.SaveConfig();
+                }
+            }, 140f, T("HideTooltipNamesHint"));
+
+            if (!plugin.Config.HideNames && !plugin.Config.HideTooltipNames)
                 return;
             Widgets.FieldRow(T("NewNames"), () =>
             {

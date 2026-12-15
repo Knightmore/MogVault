@@ -50,6 +50,12 @@ internal sealed class CollectionSources(IDataManager data, IFramework framework,
         return cache[(kind, rowId)] = [.. lines.Distinct()];
     }
 
+    public HashSet<uint>? Sold()
+    {
+        index ??= Load();
+        return !index.IsCompleted ? null : index.IsCompletedSuccessfully ? index.Result.Sold : [];
+    }
+
     private string Card(uint id)
     {
         if (data.GetExcelSheet<TripleTriadCardResident>().GetRowOrDefault(id) is not { } card || card.AcquisitionType.ValueNullable?.Text.ValueNullable is not { } text)
@@ -134,6 +140,7 @@ internal sealed class CollectionSources(IDataManager data, IFramework framework,
                     shops.Add((row.Item.RowId, Cost(row.CostGCSeals, FirstSealItem + grandCompany), grandCompanyNpcs.GetValueOrDefault(grandCompany)));
         }
 
+        var sold = shops.Select(s => s.Item).ToHashSet();
         foreach (var shop in data.GetExcelSheet<FccShop>())
             foreach (var row in shop.ItemData)
                 if (wanted.Contains(row.Item.RowId))
@@ -199,7 +206,7 @@ internal sealed class CollectionSources(IDataManager data, IFramework framework,
                     if (wanted.Contains(reward.RowId))
                         Add(items, reward.RowId, string.Format(Loc.F(Section, "SourcePvPSeries"), series.RowId));
 
-        return new Index(items.ToDictionary(p => p.Key, p => p.Value.Distinct().ToArray()), emotes.ToDictionary(p => p.Key, p => p.Value.Distinct().ToArray()));
+        return new Index(items.ToDictionary(p => p.Key, p => p.Value.Distinct().ToArray()), emotes.ToDictionary(p => p.Key, p => p.Value.Distinct().ToArray()), sold);
     }
 
     private static void Add(Dictionary<uint, List<string>> map, uint id, string line)
@@ -316,5 +323,5 @@ internal sealed class CollectionSources(IDataManager data, IFramework framework,
         return string.Format(Loc.F(Section, "SourceWhere"), npc, $"{zone} ({position.X:0.0}, {position.Y:0.0})");
     }
 
-    private sealed record Index(Dictionary<uint, string[]> Items, Dictionary<uint, string[]> Emotes);
+    private sealed record Index(Dictionary<uint, string[]> Items, Dictionary<uint, string[]> Emotes, HashSet<uint> Sold);
 }

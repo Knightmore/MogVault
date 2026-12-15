@@ -18,7 +18,13 @@ public sealed class Configuration : IPluginConfiguration
 
     public bool HideNames { get; set; }
 
+    public bool HideTooltipNames { get; set; }
+
     public bool ItemTooltips { get; set; }
+
+    public bool TooltipOnlyCurrent { get; set; }
+
+    public System.Numerics.Vector4? TooltipColor { get; set; }
 
     public ulong NameSeed { get; set; }
 }

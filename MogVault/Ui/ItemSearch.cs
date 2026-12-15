@@ -162,20 +162,25 @@ internal sealed class ItemSearch(IDataManager data, VaultQuery query)
         return array;
     }
 
-    internal static string Location(Snapshot snapshot, CharacterData owner, ulong retainerId, ContainerType type, Lumina.Excel.ExcelSheet<World> worlds, bool tooltip = false, uint outfitId = 0)
+    internal static string Location(Snapshot snapshot, CharacterData owner, ulong retainerId, ContainerType type, Lumina.Excel.ExcelSheet<World> worlds, bool tooltip = false, uint outfitId = 0) =>
+        $"{Who(snapshot, owner, worlds, tooltip)} > {Place(snapshot, owner, retainerId, type, tooltip, outfitId)}";
+
+    internal static string Who(Snapshot snapshot, CharacterData owner, Lumina.Excel.ExcelSheet<World> worlds, bool tooltip)
     {
         var world = worlds.GetRowOrDefault(owner.WorldId)?.Name.ExtractText() ?? owner.WorldId.ToString();
-        var name = tooltip ? owner.Name : Names.Owner(snapshot, owner);
-        var who = owner.Kind == OwnerKind.FreeCompany ? $"FC {name} ({world})" : $"{name} ({world})";
+        var name = Names.Owner(snapshot, owner, tooltip ? Names.TooltipHidden : null);
+        return owner.Kind == OwnerKind.FreeCompany ? $"FC {name} ({world})" : $"{name} ({world})";
+    }
+
+    internal static string Place(Snapshot snapshot, CharacterData owner, ulong retainerId, ContainerType type, bool tooltip, uint outfitId = 0)
+    {
         var where = outfitId != 0 && OutfitCatalog.Find(outfitId) is { } outfit ? $"{TypeName(type)} ({outfit.Name})" : TypeName(type);
         if (retainerId == 0)
-            return $"{who} > {where}";
+            return where;
         if (ContainerKinds.IsHousing(type))
-            return $"{who} > {HousesUI.Label(owner, retainerId)} > {where}";
-        var retainer = owner.RetainerName(retainerId) ?? "Retainer";
-        if (tooltip)
-            return $"{who} > {retainer}";
-        return $"{who} > {Names.Retainer(snapshot, retainerId, retainer)} > {where}";
+            return $"{HousesUI.Label(owner, retainerId)} > {where}";
+        var retainer = Names.Retainer(snapshot, retainerId, owner.RetainerName(retainerId) ?? "Retainer", tooltip ? Names.TooltipHidden : null);
+        return tooltip ? retainer : $"{retainer} > {where}";
     }
 }
 
