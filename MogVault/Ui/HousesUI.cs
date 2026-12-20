@@ -59,13 +59,13 @@ internal sealed class HousesUI : ModuleUI
             return;
         }
 
-        using var table = ImRaii.Table("##mvHousesTable", 7, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.Sortable | ImGuiTableFlags.SortTristate,
+        using var table = ImRaii.Table("##mvHousesTable", 7, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | Columns.TableFlags | ImGuiTableFlags.SortTristate,
                                        new System.Numerics.Vector2(0, ImGui.GetContentRegionAvail().Y));
         if (!table)
             return;
 
         ImGui.TableSetupScrollFreeze(0, 1);
-        ImGui.TableSetupColumn(T("Owner"), ImGuiTableColumnFlags.WidthStretch);
+        ImGui.TableSetupColumn(T("Owner"), Columns.Pinned | ImGuiTableColumnFlags.WidthStretch);
         Columns.Fixed(T("Type"), Widest(Enum.GetValues<HouseType>().Select(t => T(t.ToString()))));
         Columns.Fixed(T("World"), Widest(rows.Select(r => r.World)));
         ImGui.TableSetupColumn(T("District"), ImGuiTableColumnFlags.WidthStretch);

@@ -180,7 +180,7 @@ internal sealed class ItemSearch(IDataManager data, VaultQuery query)
         if (ContainerKinds.IsHousing(type))
             return $"{HousesUI.Label(owner, retainerId)} > {where}";
         var retainer = Names.Retainer(snapshot, retainerId, owner.RetainerName(retainerId) ?? "Retainer", tooltip ? Names.TooltipHidden : null);
-        return tooltip ? retainer : $"{retainer} > {where}";
+        return tooltip && type != ContainerType.RetainerMarket ? retainer : $"{retainer} > {where}";
     }
 }
 

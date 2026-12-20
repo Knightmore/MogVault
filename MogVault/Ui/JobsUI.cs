@@ -41,13 +41,13 @@ internal sealed class JobsUI : ModuleUI
         var fits = nameWidth + Columns.CompactWidth(LevelSample) * columns.Length <= ImGui.GetContentRegionAvail().X - ImGui.GetStyle().ScrollbarSize;
         var sizing = fits ? ImGuiTableFlags.SizingStretchSame : ImGuiTableFlags.ScrollX | ImGuiTableFlags.SizingFixedFit;
         using var table = ImRaii.Table("##mvJobsTable", columns.Length + 1,
-                                       ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.Sortable | ImGuiTableFlags.SortTristate | sizing,
+                                       ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | Columns.TableFlags | ImGuiTableFlags.SortTristate | sizing,
                                        new System.Numerics.Vector2(0, ImGui.GetContentRegionAvail().Y));
         if (!table)
             return;
 
         ImGui.TableSetupScrollFreeze(1, 1);
-        ImGui.TableSetupColumn(T("Character"), ImGuiTableColumnFlags.WidthFixed, nameWidth);
+        ImGui.TableSetupColumn(T("Character"), Columns.Pinned | ImGuiTableColumnFlags.WidthFixed, nameWidth);
         foreach (var job in columns)
             Columns.CompactIcon(job.Abbreviation, JobIconBase + job.RowId, fits, LevelSample, ImGuiTableColumnFlags.PreferSortDescending, job.Name);
         Columns.HeadersRow();

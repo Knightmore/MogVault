@@ -91,6 +91,7 @@ internal sealed partial class InventoryCapture
         lastQuests = null;
         lastDresser = null;
         lastArmoire = null;
+        lastCurrencies = null;
         lastOutfits = null;
         lastHouses = null;
         lastFreeCompanyHouses = null;

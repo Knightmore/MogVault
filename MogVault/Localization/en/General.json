@@ -38,7 +38,7 @@
   "Container.HousingExterior": "House exterior",
   "Container.HousingInteriorStoreroom": "House interior store room",
   "Container.HousingExteriorStoreroom": "House exterior store room",
-  "Tooltip.Stored": "MogVault: {0} stored",
-  "Tooltip.StoredBy": "{0}: {1} stored",
+  "Tooltip.Stored": "Owned: {0}",
+  "Tooltip.StoredBy": "Owned by {0}: {1}",
   "Tooltip.More": "+{0} more locations"
 }

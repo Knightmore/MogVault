@@ -10,13 +10,13 @@ namespace MogVault.Ui;
 
 internal static class Columns
 {
+    public const ImGuiTableFlags TableFlags = ImGuiTableFlags.Sortable | ImGuiTableFlags.Reorderable | ImGuiTableFlags.Hideable | ImGuiTableFlags.ContextMenuInBody;
+    public const ImGuiTableColumnFlags Pinned = ImGuiTableColumnFlags.NoHide | ImGuiTableColumnFlags.NoReorder;
+
     private static readonly Dictionary<string, (uint GameIcon, FontAwesomeIcon Glyph, string Tooltip)> Icons = [];
 
-    public static void Fixed(string label, string widest, ImGuiTableColumnFlags flags = ImGuiTableColumnFlags.None, bool measureLabel = true)
-    {
-        var header = measureLabel ? ImGui.CalcTextSize(label, true).X + ImGui.GetFontSize() : 0f;
-        Setup(label, header, ImGui.CalcTextSize(widest).X, flags);
-    }
+    public static void Fixed(string label, string widest) =>
+        Setup(label, ImGui.CalcTextSize(label, true).X + ImGui.GetFontSize(), ImGui.CalcTextSize(widest).X, ImGuiTableColumnFlags.None);
 
     public static void Icon(string label, uint gameIcon, string widest, ImGuiTableColumnFlags flags = ImGuiTableColumnFlags.None, string? tooltip = null, bool compact = false)
     {
@@ -44,8 +44,11 @@ internal static class Columns
         ImGui.TableSetupColumn(label, (stretch ? ImGuiTableColumnFlags.WidthStretch : ImGuiTableColumnFlags.WidthFixed) | flags, stretch ? 1f : CompactWidth(widest));
     }
 
-    public static void Delete(string id = "##mvDelete") =>
-        ImGui.TableSetupColumn(id, ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoSort, ImGui.GetTextLineHeight());
+    public static void Delete(string label, FontAwesomeIcon icon = FontAwesomeIcon.Trash)
+    {
+        Icons[label] = (0, icon, label);
+        ImGui.TableSetupColumn(label, ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoSort, ImGui.GetTextLineHeight());
+    }
 
     public static bool DeleteCell(string? blocked, string hint, FontAwesomeIcon icon = FontAwesomeIcon.Trash)
     {

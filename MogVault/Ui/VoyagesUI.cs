@@ -29,13 +29,13 @@ internal sealed class VoyagesUI : ModuleUI
             return;
         }
 
-        using var table = ImRaii.Table("##mvVoyagesTable", 6, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.Sortable | ImGuiTableFlags.SortTristate,
+        using var table = ImRaii.Table("##mvVoyagesTable", 6, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | Columns.TableFlags | ImGuiTableFlags.SortTristate,
                                        new System.Numerics.Vector2(0, ImGui.GetContentRegionAvail().Y));
         if (!table)
             return;
 
         ImGui.TableSetupScrollFreeze(0, 1);
-        ImGui.TableSetupColumn(T("FreeCompany"), ImGuiTableColumnFlags.WidthStretch);
+        ImGui.TableSetupColumn(T("FreeCompany"), Columns.Pinned | ImGuiTableColumnFlags.WidthStretch);
         Columns.Fixed(T("Type"), "Submersible");
         ImGui.TableSetupColumn(T("Vessel"), ImGuiTableColumnFlags.WidthStretch);
         Columns.Icon(T("Rank"), FontAwesomeIcon.Star, "125");

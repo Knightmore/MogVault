@@ -12,6 +12,8 @@ internal sealed partial class InventoryCapture
 {
     private const int CacheImportAttempts = 6;
     private const uint HqItemOffset = 1000000;
+    private static readonly string[] ArmoireAddons = ["Cabinet", "CabinetWithdraw"];
+    private static readonly TimeSpan ArmoireDelay = TimeSpan.FromSeconds(1);
 
     private static readonly Lazy<(uint CabinetId, uint ItemId)[]> CabinetItems = new(() =>
         [.. Underlings.Svc.Data.GetExcelSheet<CabinetRow>().Where(c => c.Item.RowId is > 0 and <= Stack.ItemIdMask).Select(c => (c.RowId, c.Item.RowId))]);
@@ -20,6 +22,7 @@ internal sealed partial class InventoryCapture
     private int cacheImportAttempts;
     private Stack[]? lastDresser;
     private Stack[]? lastArmoire;
+    private Stack[]? lastCurrencies;
     private OutfitData? lastOutfits;
     private readonly Task sheetsLoaded;
 
@@ -36,11 +39,26 @@ internal sealed partial class InventoryCapture
 
         CaptureGlamour(owner, ContainerKinds.GlamourDresser, ReadDresser(), ref lastDresser);
         CaptureGlamour(owner, ContainerKinds.Armoire, ReadArmoire(), ref lastArmoire);
+        CaptureGlamour(owner, ContainerKinds.SpecialCurrency, ReadCurrencies(), ref lastCurrencies);
         if (ReadOutfits() is { } outfits && !outfits.SameAs(lastOutfits))
         {
             writer.Post(new OwnerCapture(new OwnerUpdate(owner, Outfits: outfits)));
             lastOutfits = outfits;
         }
+    }
+
+    private void CaptureArmoireSoon()
+    {
+        if (!AnyVisible(ArmoireAddons))
+            return;
+        CaptureArmoire();
+        _ = framework.RunOnTick(CaptureArmoire, ArmoireDelay, cancellationToken: cts.Token);
+    }
+
+    private void CaptureArmoire()
+    {
+        if (!suspended && sheetsLoaded.IsCompletedSuccessfully && Player() is { } owner && owner.Id == lastProfileOwner)
+            CaptureGlamour(owner, ContainerKinds.Armoire, ReadArmoire(), ref lastArmoire);
     }
 
     private void ImportGameCache(OwnerInfo owner)
@@ -118,6 +136,27 @@ internal sealed partial class InventoryCapture
         }
 
         return new OutfitData(DateTime.UtcNow.Ticks, [.. sets.Select(p => new OutfitPieces(p.Key, p.Value))]);
+    }
+
+    private static unsafe Stack[]? ReadCurrencies()
+    {
+        var manager = CurrencyManager.Instance();
+        var inventory = InventoryManager.Instance();
+        if (manager == null || inventory == null)
+            return null;
+        var ids = new SortedSet<uint>();
+        foreach (var pair in manager->SpecialItemBucket)
+            ids.Add(pair.Item1);
+        foreach (var pair in manager->ItemBucket)
+            ids.Add(pair.Item1);
+        if (ids.Count == 0)
+            return null;
+        var items = Underlings.Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.Item>();
+        var stacks = new List<Stack>();
+        foreach (var id in ids)
+            if (manager->GetItemCount(id) is > 0 and var count && items.GetRowOrDefault(id) is { Name.IsEmpty: false } && inventory->GetItemCountInContainer(id, InventoryType.Currency) == 0)
+                stacks.Add(new Stack(id, false, (ushort)Math.Min(count, ushort.MaxValue), 0));
+        return [.. stacks];
     }
 
     private static unsafe Stack[]? ReadArmoire()

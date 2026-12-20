@@ -97,8 +97,8 @@ internal sealed unsafe class StorageTooltip : IDisposable
         var config = Plugin.P!.Config;
         var only = config.TooltipOnlyCurrent;
         var lines = query.FindItem(itemId)
-            .Where(h => h.Container.Type != ContainerType.RetainerMarket && (!only || h.Owner.Id == current))
-            .GroupBy(h => (h.Owner, h.Container.RetainerId, Type: h.Container.RetainerId == 0 || h.Container.HouseId != 0 ? h.Container.Type : ContainerType.RetainerBag, h.Stack.IsHq, h.OutfitId))
+            .Where(h => (config.TooltipMarket || h.Container.Type != ContainerType.RetainerMarket) && (!only || h.Owner.Id == current))
+            .GroupBy(h => (h.Owner, h.Container.RetainerId, Type: h.Container.RetainerId == 0 || h.Container.HouseId != 0 || h.Container.Type == ContainerType.RetainerMarket ? h.Container.Type : ContainerType.RetainerBag, h.Stack.IsHq, h.OutfitId))
             .Select(g => (g.Key, Qty: g.Sum(h => h.Quantity)))
             .OrderBy(l => l.Key.Owner.Id != current ? 2 : l.Key.RetainerId == 0 ? 0 : 1)
             .ThenByDescending(l => l.Qty)
@@ -110,7 +110,7 @@ internal sealed unsafe class StorageTooltip : IDisposable
         var builder = new SeStringBuilder();
         if (separate)
             builder.AppendNewLine().AppendNewLine();
-        var total = lines.Sum(l => l.Qty).ToString("N0");
+        var total = lines.Where(l => l.Key.Type != ContainerType.RetainerMarket).Sum(l => l.Qty).ToString("N0");
         builder.Append(only ? string.Format(Loc.G("Tooltip.StoredBy"), ItemSearch.Who(snapshot, lines[0].Key.Owner, worlds, true), total) : string.Format(Loc.G("Tooltip.Stored"), total));
         if (config.TooltipColor is { } color)
             builder.PushColorRgba(color);

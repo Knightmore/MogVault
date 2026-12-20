@@ -128,9 +128,10 @@ internal sealed class IpcService : IDisposable
             .Sum(c => c.Stacks.Where(s => s.ItemId == GilItemId).Sum(s => c.QuantityOf(s)));
 
     private static CurrencyDto[] Currencies(CharacterData owner) =>
-        owner.Container(0, ContainerKinds.CurrencyType) is { } wallet
-            ? [.. wallet.Stacks.Where(s => s.ItemId != GilItemId).GroupBy(s => s.ItemId).Select(g => new CurrencyDto(g.Key, g.Sum(s => wallet.QuantityOf(s))))]
-            : [];
+        [.. owner.Containers.Where(c => c.Type == ContainerType.Currency)
+            .SelectMany(c => c.Stacks.Where(s => s.ItemId != GilItemId).Select(s => (s.ItemId, Amount: c.QuantityOf(s))))
+            .GroupBy(s => s.ItemId)
+            .Select(g => new CurrencyDto(g.Key, g.Sum(s => s.Amount)))];
 
     private string GetFreeSlots()
     {

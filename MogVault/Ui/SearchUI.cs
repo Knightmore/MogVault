@@ -179,13 +179,13 @@ internal sealed class SearchUI : ModuleUI
 
     private void DrawResults()
     {
-        using var table = ImRaii.Table("##mvResults", 4, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.Sortable,
+        using var table = ImRaii.Table("##mvResults", 4, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | Columns.TableFlags,
                                        new Vector2(0, ImGui.GetContentRegionAvail().Y));
         if (!table)
             return;
 
         ImGui.TableSetupScrollFreeze(0, 1);
-        ImGui.TableSetupColumn(T("ColumnItem"), ImGuiTableColumnFlags.WidthStretch | ImGuiTableColumnFlags.DefaultSort);
+        ImGui.TableSetupColumn(T("ColumnItem"), Columns.Pinned | ImGuiTableColumnFlags.WidthStretch | ImGuiTableColumnFlags.DefaultSort);
         Columns.Icon(T("ColumnQty"), FontAwesomeIcon.Hashtag, "99,999,999,999", ImGuiTableColumnFlags.PreferSortDescending);
         Columns.Icon(T("ColumnVendor"), GameText.ItemIcon(1), "99,999,999,999", ImGuiTableColumnFlags.PreferSortDescending, T("ColumnVendorTooltip"));
         Columns.Icon(T("ColumnUpdated"), FontAwesomeIcon.Clock, "30d ago");

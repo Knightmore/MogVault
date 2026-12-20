@@ -24,7 +24,11 @@ public sealed class Configuration : IPluginConfiguration
 
     public bool TooltipOnlyCurrent { get; set; }
 
+    public bool TooltipMarket { get; set; } = true;
+
     public System.Numerics.Vector4? TooltipColor { get; set; }
+
+    public List<uint> CurrencyColumns { get; set; } = [];
 
     public ulong NameSeed { get; set; }
 }

@@ -77,13 +77,13 @@ internal sealed class CollectionsUI : ModuleUI
     {
         var sources = Plugin.P!.Collections.Sources;
         using var table = ImRaii.Table("##mvCollectionsTable", sources.Length + 1,
-                                       ImGuiTableFlags.ScrollX | ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.Sortable | ImGuiTableFlags.SortTristate,
+                                       ImGuiTableFlags.ScrollX | ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.SizingFixedFit | Columns.TableFlags | ImGuiTableFlags.SortTristate,
                                        new Vector2(0, ImGui.GetContentRegionAvail().Y));
         if (!table)
             return;
 
         ImGui.TableSetupScrollFreeze(1, 1);
-        ImGui.TableSetupColumn(T("Character"));
+        ImGui.TableSetupColumn(T("Character"), Columns.Pinned);
         foreach (var source in sources)
             Columns.Icon(T(source.Kind.ToString()), KindIcon(source.Kind), "9999/9999", ImGuiTableColumnFlags.PreferSortDescending);
         Columns.HeadersRow();

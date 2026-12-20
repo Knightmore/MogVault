@@ -59,6 +59,16 @@ internal sealed class SettingsUI : ModuleUI
                     }
                 }, 140f, T("TooltipOnlyCurrentHint"));
 
+                Widgets.FieldRow(T("TooltipMarket"), () =>
+                {
+                    var market = plugin.Config.TooltipMarket;
+                    if (Widgets.Switch("##mvTooltipMarket", ref market))
+                    {
+                        plugin.Config.TooltipMarket = market;
+                        plugin.SaveConfig();
+                    }
+                }, 140f, T("TooltipMarketHint"));
+
                 Widgets.FieldRow(T("TooltipColor"), () =>
                 {
                     var color = plugin.Config.TooltipColor ?? DefaultTooltipColor;

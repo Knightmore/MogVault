@@ -39,13 +39,13 @@ internal sealed class FreeCompaniesUI : ModuleUI
             return;
         }
 
-        using var table = ImRaii.Table("##mvFreeCompaniesTable", 12, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.Sortable | ImGuiTableFlags.SortTristate,
+        using var table = ImRaii.Table("##mvFreeCompaniesTable", 12, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | Columns.TableFlags | ImGuiTableFlags.SortTristate,
                                        new System.Numerics.Vector2(0, ImGui.GetContentRegionAvail().Y));
         if (!table)
             return;
 
         ImGui.TableSetupScrollFreeze(0, 1);
-        ImGui.TableSetupColumn(T("FreeCompany"), ImGuiTableColumnFlags.WidthStretch);
+        ImGui.TableSetupColumn(T("FreeCompany"), Columns.Pinned | ImGuiTableColumnFlags.WidthStretch);
         Columns.Fixed(T("World"), "Excalibur");
         Columns.Icon(T("Rank"), FontAwesomeIcon.Star, "30", compact: true);
         Columns.Icon(T("GrandCompany"), FontAwesomeIcon.ShieldAlt,
@@ -56,8 +56,8 @@ internal sealed class FreeCompaniesUI : ModuleUI
         Columns.Fixed(T("Founded"), "12/31/2026");
         Columns.Icon(T("Characters"), CharacterIcon, "99", compact: true);
         Columns.Icon(T("Updated"), FontAwesomeIcon.Clock, "30d ago");
-        Columns.Delete("##mvIgnore");
-        Columns.Delete();
+        Columns.Delete(T("IgnoreColumn"), FontAwesomeIcon.Ban);
+        Columns.Delete(T("DeleteColumn"));
         Columns.HeadersRow();
         TableSort.Apply(ref rows, ref sortDirty, r => r.Mine, (r, column) => column switch
         {

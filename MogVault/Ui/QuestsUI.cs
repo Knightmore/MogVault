@@ -29,13 +29,13 @@ internal sealed class QuestsUI : ModuleUI
             return;
         }
 
-        using var table = ImRaii.Table("##mvQuestsTable", 4, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.Sortable | ImGuiTableFlags.SortTristate,
+        using var table = ImRaii.Table("##mvQuestsTable", 4, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | Columns.TableFlags | ImGuiTableFlags.SortTristate,
                                        new System.Numerics.Vector2(0, ImGui.GetContentRegionAvail().Y));
         if (!table)
             return;
 
         ImGui.TableSetupScrollFreeze(0, 1);
-        ImGui.TableSetupColumn(T("Character"), ImGuiTableColumnFlags.WidthStretch);
+        ImGui.TableSetupColumn(T("Character"), Columns.Pinned | ImGuiTableColumnFlags.WidthStretch);
         ImGui.TableSetupColumn(T("Msq"), ImGuiTableColumnFlags.WidthStretch);
         Columns.Icon(T("Active"), JournalIcon, "30");
         Columns.Icon(T("Updated"), FontAwesomeIcon.Clock, "30d ago");

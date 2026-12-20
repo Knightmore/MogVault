@@ -29,13 +29,13 @@ internal sealed class CharactersUI : ModuleUI
             return;
         }
 
-        using var table = ImRaii.Table("##mvCharactersTable", 10, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.Sortable | ImGuiTableFlags.SortTristate,
+        using var table = ImRaii.Table("##mvCharactersTable", 10, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | Columns.TableFlags | ImGuiTableFlags.SortTristate,
                                        new System.Numerics.Vector2(0, ImGui.GetContentRegionAvail().Y));
         if (!table)
             return;
 
         ImGui.TableSetupScrollFreeze(1, 1);
-        ImGui.TableSetupColumn(T("Character"), ImGuiTableColumnFlags.WidthStretch);
+        ImGui.TableSetupColumn(T("Character"), Columns.Pinned | ImGuiTableColumnFlags.WidthStretch);
         Columns.Fixed(T("World"), "Excalibur");
         Columns.Fixed(T("FreeCompany"), rows.Select(r => r.FreeCompany).MaxBy(t => ImGui.CalcTextSize(t).X) ?? "-");
         Columns.Fixed(T("Job"), "DNC 100");
@@ -44,7 +44,7 @@ internal sealed class CharactersUI : ModuleUI
         Columns.Icon(T("RetainerGil"), FontAwesomeIcon.UserTie, "9,999,999,999");
         Columns.Icon(T("Total"), FontAwesomeIcon.Coins, "99,999,999,999");
         Columns.Icon(T("Updated"), FontAwesomeIcon.Clock, "30d ago");
-        Columns.Delete();
+        Columns.Delete(T("DeleteColumn"));
         Columns.HeadersRow();
         TableSort.Apply(ref rows, ref sortDirty, r => r.Mine, (r, column) => column switch
         {

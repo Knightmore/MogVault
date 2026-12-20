@@ -1,7 +1,8 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
-using Dalamud.Interface.Textures;
 using Dalamud.Interface.Utility.Raii;
+using Lumina.Excel.Sheets;
+using MogVault.Contract;
 using MogVault.Store;
 using Underlings.Modules;
 using Underlings.Ui.V2;
@@ -12,7 +13,9 @@ namespace MogVault.Ui;
 [Module]
 internal sealed class CurrenciesUI : ModuleUI
 {
-    private const ushort CurrencyContainer = 2000;
+    private const int MaxCurrencies = 63;
+
+    private static readonly Lazy<HashSet<uint>> TribeCurrencies = new(() => [.. UnderlingsSvc.Data.GetExcelSheet<BeastTribe>().Select(t => t.CurrencyItem.RowId).Where(id => id != 0)]);
 
     private long rowsKey = -1;
     private Currency[] currencies = [];
@@ -33,32 +36,18 @@ internal sealed class CurrenciesUI : ModuleUI
         }
 
         using var table = ImRaii.Table("##mvCurrenciesTable", currencies.Length + 1,
-                                       ImGuiTableFlags.ScrollX | ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.Sortable | ImGuiTableFlags.SortTristate,
+                                       ImGuiTableFlags.ScrollX | ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.SizingFixedFit | Columns.TableFlags | ImGuiTableFlags.SortTristate,
                                        new System.Numerics.Vector2(0, ImGui.GetContentRegionAvail().Y));
         if (!table)
             return;
 
         ImGui.TableSetupScrollFreeze(1, 1);
-        ImGui.TableSetupColumn(T("Character"));
+        ImGui.TableSetupColumn(T("Character"), Columns.Pinned);
         foreach (var currency in currencies)
-            Columns.Fixed(currency.Name, currency.ItemId == 1 ? "999,999,999" : "9,999,999", ImGuiTableColumnFlags.PreferSortDescending, measureLabel: false);
-
-        var iconSize = new System.Numerics.Vector2(ImGui.GetTextLineHeight());
-        ImGui.TableNextRow(ImGuiTableRowFlags.Headers);
-        ImGui.TableSetColumnIndex(0);
-        ImGui.TableHeader(T("Character"));
-        for (var i = 0; i < currencies.Length; i++)
-        {
-            ImGui.TableSetColumnIndex(i + 1);
-            var start = ImGui.GetCursorPos();
-            ImGui.TableHeader($"##mvCurrency{i}");
-            if (ImGui.IsItemHovered())
-                ImGui.SetTooltip(currencies[i].Name);
-            ImGui.SetCursorPos(start);
-            if (UnderlingsSvc.Texture.GetFromGameIcon(new GameIconLookup(currencies[i].IconId)).GetWrapOrEmpty() is { } icon)
-                ImGui.Image(icon.Handle, iconSize);
-        }
-
+            Columns.Icon(currency.Name, currency.IconId, currency.ItemId == 1 ? "999,999,999" : "9,999,999",
+                ImGuiTableColumnFlags.PreferSortDescending | (currency.Held ? ImGuiTableColumnFlags.None : ImGuiTableColumnFlags.Disabled) | (TribeCurrencies.Value.Contains(currency.ItemId) ? ImGuiTableColumnFlags.DefaultHide : ImGuiTableColumnFlags.None),
+                compact: true);
+        Columns.HeadersRow();
         TableSort.Apply(ref rows, ref sortDirty, r => r.Mine, (r, column) => column == 0 ? r.Name : r.Amounts[column - 1]);
 
         foreach (var (name, amounts, _) in rows)
@@ -85,23 +74,33 @@ internal sealed class CurrenciesUI : ModuleUI
 
         var holders = snapshot.Characters
             .Where(c => c.Kind == OwnerKind.Character)
-            .Select(c => (Name: Names.Owner(snapshot, c), Container: c.Container(0, CurrencyContainer), Mine: c.Id == me))
-            .Where(x => x.Container is not null)
+            .Select(c => (Name: Names.Owner(snapshot, c), Wallets: c.Containers.Where(w => w.Type == ContainerType.Currency).ToArray(), Mine: c.Id == me))
+            .Where(x => x.Wallets.Length > 0)
             .OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
 
-        var ids = holders.SelectMany(h => h.Container!.Stacks.Select(s => s.ItemId)).Distinct().Order().ToArray();
-        currencies = [.. ids.Select(id => new Currency(id, GameText.Item(id), GameText.ItemIcon(id)))];
+        var held = holders.SelectMany(h => h.Wallets.SelectMany(w => w.Stacks.Select(s => s.ItemId))).ToHashSet();
+        var columns = Plugin.P!.Config.CurrencyColumns;
+        var added = held.Order().Concat(TribeCurrencies.Value.Order()).Except(columns).Take(MaxCurrencies - columns.Count).ToArray();
+        if (held.Count > 0 && added.Length > 0)
+        {
+            columns.AddRange(added);
+            Plugin.P!.SaveConfig();
+        }
+
+        currencies = [.. columns.Select(id => new Currency(id, GameText.Item(id), GameText.ItemIcon(id), held.Contains(id)))];
         rows = holders.Select(h =>
         {
-            var amounts = new long[ids.Length];
-            foreach (var stack in h.Container!.Stacks)
-                amounts[Array.BinarySearch(ids, stack.ItemId)] += h.Container.QuantityOf(stack);
+            var amounts = new long[columns.Count];
+            foreach (var wallet in h.Wallets)
+                foreach (var stack in wallet.Stacks)
+                    if (columns.IndexOf(stack.ItemId) is >= 0 and var column)
+                        amounts[column] += wallet.QuantityOf(stack);
             return (h.Name, amounts, h.Mine);
         }).ToArray();
         sortDirty = true;
     }
 
-    private sealed record Currency(uint ItemId, string Name, uint IconId);
+    private sealed record Currency(uint ItemId, string Name, uint IconId, bool Held);
 }
 

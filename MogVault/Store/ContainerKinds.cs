@@ -7,12 +7,13 @@ public static class ContainerKinds
     public const ushort CurrencyType = 2000;
     public const ushort GlamourDresser = 60000;
     public const ushort Armoire = 60001;
+    public const ushort SpecialCurrency = 60002;
 
     public static ContainerType Categorize(ushort inventoryType) => inventoryType switch
     {
         <= 3 => ContainerType.Bag,
         1000 => ContainerType.Equipped,
-        CurrencyType => ContainerType.Currency,
+        CurrencyType or SpecialCurrency => ContainerType.Currency,
         2001 => ContainerType.Crystals,
         >= 3200 and <= 3500 => ContainerType.Armoury,
         4000 or 4001 => ContainerType.Saddlebag,

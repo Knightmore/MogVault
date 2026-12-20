@@ -196,8 +196,11 @@ internal sealed partial class InventoryCapture : IDisposable
             }
 
             if (dirtyPlayer.Count > 0 && Player() is { } player)
+            {
                 foreach (var type in dirtyPlayer)
                     CaptureOne(player, null, type);
+                CaptureArmoireSoon();
+            }
             if (retainer)
                 CaptureGroup(Group.Retainer);
             if (dirtyFreeCompany.Count > 0)

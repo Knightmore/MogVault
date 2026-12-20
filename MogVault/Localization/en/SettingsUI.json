@@ -11,6 +11,8 @@
   "ItemTooltipsHint": "Adds where the item is stored and how many you have to the game's own item tooltip.",
   "TooltipOnlyCurrent": "Only this character",
   "TooltipOnlyCurrentHint": "Item tooltips only list the character you are logged in with and its retainers.",
+  "TooltipMarket": "Show market listings",
+  "TooltipMarketHint": "Item tooltips also list items your retainers sell on the market board. Listings update when you open the retainer.",
   "TooltipColor": "Tooltip color",
   "TooltipColorHint": "Color of the storage lines in item tooltips.",
   "TooltipColorReset": "Reset",

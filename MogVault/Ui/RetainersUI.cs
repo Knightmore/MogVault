@@ -46,13 +46,13 @@ internal sealed class RetainersUI : ModuleUI
             return;
         }
 
-        using var table = ImRaii.Table("##mvRetainersTable", 7, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.Sortable | ImGuiTableFlags.SortTristate,
+        using var table = ImRaii.Table("##mvRetainersTable", 7, ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | Columns.TableFlags | ImGuiTableFlags.SortTristate,
                                        new System.Numerics.Vector2(0, ImGui.GetContentRegionAvail().Y));
         if (!table)
             return;
 
         ImGui.TableSetupScrollFreeze(0, 1);
-        ImGui.TableSetupColumn(T("Character"), ImGuiTableColumnFlags.WidthStretch);
+        ImGui.TableSetupColumn(T("Character"), Columns.Pinned | ImGuiTableColumnFlags.WidthStretch);
         ImGui.TableSetupColumn(T("Retainer"), ImGuiTableColumnFlags.WidthStretch);
         Columns.Fixed(T("Job"), "BTN 100");
         Columns.Icon(T("Gil"), GameText.ItemIcon(1), "999,999,999");

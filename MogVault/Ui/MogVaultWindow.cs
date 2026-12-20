@@ -18,6 +18,13 @@ internal sealed class MogVaultWindow(string version, string iconPath)
 {
     private static readonly IReadOnlyList<ChangelogEntry> Changelog =
     [
+        new("1.0.0.7",
+        [
+            "Drag column headers to reorder them and right click a table to show or hide columns",
+            "Added scrips, Centurio Seals, Sacks of Nuts, Bicolor Gemstones, tribal currencies and more. Log in once with each character to save them",
+            "Added Show market listings to the tooltip settings and shortened the tooltip header",
+            "The armoire updates right away when you store or retrieve items",
+        ]),
         new("1.0.0.6",
         [
             "Added Buy missing to collections. It sends missing items sold in shops to Knightshopper",

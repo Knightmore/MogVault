@@ -73,13 +73,13 @@ internal sealed class GlamourUI : ModuleUI
     private void DrawSummary()
     {
         using var table = ImRaii.Table("##mvGlamourTable", 5,
-                                       ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.Sortable | ImGuiTableFlags.SortTristate,
+                                       ImGuiTableFlags.ScrollY | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.SizingStretchProp | Columns.TableFlags | ImGuiTableFlags.SortTristate,
                                        new Vector2(0, ImGui.GetContentRegionAvail().Y));
         if (!table)
             return;
 
         ImGui.TableSetupScrollFreeze(0, 1);
-        ImGui.TableSetupColumn(T("Character"));
+        ImGui.TableSetupColumn(T("Character"), Columns.Pinned);
         Columns.Icon(T("GlamourDresser"), FontAwesomeIcon.Tshirt, T("NotOpened"), ImGuiTableColumnFlags.PreferSortDescending);
         Columns.Icon(T("Outfits"), FontAwesomeIcon.LayerGroup, $"{OutfitCatalog.All.Count}/{OutfitCatalog.All.Count}", ImGuiTableColumnFlags.PreferSortDescending);
         Columns.Icon(T("Armoire"), FontAwesomeIcon.Archive, T("NotOpened"), ImGuiTableColumnFlags.PreferSortDescending);
