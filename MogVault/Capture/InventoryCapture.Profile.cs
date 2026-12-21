@@ -93,6 +93,8 @@ internal sealed partial class InventoryCapture
         lastArmoire = null;
         lastCurrencies = null;
         lastOutfits = null;
+        dresserReloaded = false;
+        armoireReloaded = false;
         lastHouses = null;
         lastFreeCompanyHouses = null;
         collectionsDirty = true;

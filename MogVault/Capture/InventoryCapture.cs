@@ -128,6 +128,8 @@ internal sealed partial class InventoryCapture : IDisposable
     private void OnLogout(int type, int code)
     {
         suspended = true;
+        dresserReloaded = false;
+        armoireReloaded = false;
         summonedRetainer = 0;
         lastIndoor = 0;
         Volatile.Write(ref currentCharacterId, 0);

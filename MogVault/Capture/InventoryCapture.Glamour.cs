@@ -13,6 +13,7 @@ internal sealed partial class InventoryCapture
     private const int CacheImportAttempts = 6;
     private const uint HqItemOffset = 1000000;
     private static readonly string[] ArmoireAddons = ["Cabinet", "CabinetWithdraw"];
+    private static readonly string[] DresserAddons = ["MiragePrismPrismBox"];
     private static readonly TimeSpan ArmoireDelay = TimeSpan.FromSeconds(1);
 
     private static readonly Lazy<(uint CabinetId, uint ItemId)[]> CabinetItems = new(() =>
@@ -24,6 +25,8 @@ internal sealed partial class InventoryCapture
     private Stack[]? lastArmoire;
     private Stack[]? lastCurrencies;
     private OutfitData? lastOutfits;
+    private bool dresserReloaded;
+    private bool armoireReloaded;
     private readonly Task sheetsLoaded;
 
     private void CaptureSheetBacked(OwnerInfo owner, bool quests)
@@ -37,14 +40,22 @@ internal sealed partial class InventoryCapture
             lastQuests = completed;
         }
 
-        CaptureGlamour(owner, ContainerKinds.GlamourDresser, ReadDresser(), ref lastDresser);
-        CaptureGlamour(owner, ContainerKinds.Armoire, ReadArmoire(), ref lastArmoire);
+        var dresser = Current(ReadDresser(), ref dresserReloaded, DresserAddons);
+        CaptureGlamour(owner, ContainerKinds.GlamourDresser, dresser, ref lastDresser);
+        CaptureGlamour(owner, ContainerKinds.Armoire, Current(ReadArmoire(), ref armoireReloaded, ArmoireAddons), ref lastArmoire);
         CaptureGlamour(owner, ContainerKinds.SpecialCurrency, ReadCurrencies(), ref lastCurrencies);
-        if (ReadOutfits() is { } outfits && !outfits.SameAs(lastOutfits))
+        if (dresser is not null && ReadOutfits() is { } outfits && !outfits.SameAs(lastOutfits))
         {
             writer.Post(new OwnerCapture(new OwnerUpdate(owner, Outfits: outfits)));
             lastOutfits = outfits;
         }
+    }
+
+    private Stack[]? Current(Stack[]? stacks, ref bool reloaded, string[] addons)
+    {
+        if (stacks is null)
+            reloaded = true;
+        return reloaded || AnyVisible(addons) ? stacks : null;
     }
 
     private void CaptureArmoireSoon()

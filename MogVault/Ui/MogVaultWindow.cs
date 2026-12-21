@@ -18,6 +18,10 @@ internal sealed class MogVaultWindow(string version, string iconPath)
 {
     private static readonly IReadOnlyList<ChangelogEntry> Changelog =
     [
+        new("1.0.0.8",
+        [
+            "Fixed the armoire and glamour dresser losing items after switching characters. Open them once on each character to correct saved data",
+        ]),
         new("1.0.0.7",
         [
             "Drag column headers to reorder them and right click a table to show or hide columns",
