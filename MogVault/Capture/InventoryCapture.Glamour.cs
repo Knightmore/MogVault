@@ -1,5 +1,7 @@
 using System.Buffers;
 using System.Runtime.InteropServices;
+using Dalamud.Game.Addon.Lifecycle;
+using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using MogVault.Game;
@@ -14,7 +16,8 @@ internal sealed partial class InventoryCapture
     private const uint HqItemOffset = 1000000;
     private static readonly string[] ArmoireAddons = ["Cabinet", "CabinetWithdraw"];
     private static readonly string[] DresserAddons = ["MiragePrismPrismBox"];
-    private static readonly TimeSpan ArmoireDelay = TimeSpan.FromSeconds(1);
+    private static readonly string[] WardrobeAddons = [.. ArmoireAddons, .. DresserAddons];
+    private static readonly TimeSpan WardrobeDelay = TimeSpan.FromSeconds(1);
 
     private static readonly Lazy<(uint CabinetId, uint ItemId)[]> CabinetItems = new(() =>
         [.. Underlings.Svc.Data.GetExcelSheet<CabinetRow>().Where(c => c.Item.RowId is > 0 and <= Stack.ItemIdMask).Select(c => (c.RowId, c.Item.RowId))]);
@@ -25,8 +28,6 @@ internal sealed partial class InventoryCapture
     private Stack[]? lastArmoire;
     private Stack[]? lastCurrencies;
     private OutfitData? lastOutfits;
-    private bool dresserReloaded;
-    private bool armoireReloaded;
     private readonly Task sheetsLoaded;
 
     private void CaptureSheetBacked(OwnerInfo owner, bool quests)
@@ -40,10 +41,15 @@ internal sealed partial class InventoryCapture
             lastQuests = completed;
         }
 
-        var dresser = Current(ReadDresser(), ref dresserReloaded, DresserAddons);
-        CaptureGlamour(owner, ContainerKinds.GlamourDresser, dresser, ref lastDresser);
-        CaptureGlamour(owner, ContainerKinds.Armoire, Current(ReadArmoire(), ref armoireReloaded, ArmoireAddons), ref lastArmoire);
+        CaptureWardrobe(owner);
         CaptureGlamour(owner, ContainerKinds.SpecialCurrency, ReadCurrencies(), ref lastCurrencies);
+    }
+
+    private void CaptureWardrobe(OwnerInfo owner)
+    {
+        var dresser = AnyVisible(DresserAddons) ? ReadDresser() : null;
+        CaptureGlamour(owner, ContainerKinds.GlamourDresser, dresser, ref lastDresser);
+        CaptureGlamour(owner, ContainerKinds.Armoire, AnyVisible(ArmoireAddons) ? ReadArmoire() : null, ref lastArmoire);
         if (dresser is not null && ReadOutfits() is { } outfits && !outfits.SameAs(lastOutfits))
         {
             writer.Post(new OwnerCapture(new OwnerUpdate(owner, Outfits: outfits)));
@@ -51,25 +57,20 @@ internal sealed partial class InventoryCapture
         }
     }
 
-    private Stack[]? Current(Stack[]? stacks, ref bool reloaded, string[] addons)
-    {
-        if (stacks is null)
-            reloaded = true;
-        return reloaded || AnyVisible(addons) ? stacks : null;
-    }
+    private void OnWardrobeRefreshed(AddonEvent type, AddonArgs args) => CaptureWardrobe();
 
-    private void CaptureArmoireSoon()
+    private void CaptureWardrobeSoon()
     {
-        if (!AnyVisible(ArmoireAddons))
+        if (!AnyVisible(WardrobeAddons))
             return;
-        CaptureArmoire();
-        _ = framework.RunOnTick(CaptureArmoire, ArmoireDelay, cancellationToken: cts.Token);
+        CaptureWardrobe();
+        _ = framework.RunOnTick(CaptureWardrobe, WardrobeDelay, cancellationToken: cts.Token);
     }
 
-    private void CaptureArmoire()
+    private void CaptureWardrobe()
     {
         if (!suspended && sheetsLoaded.IsCompletedSuccessfully && Player() is { } owner && owner.Id == lastProfileOwner)
-            CaptureGlamour(owner, ContainerKinds.Armoire, ReadArmoire(), ref lastArmoire);
+            CaptureWardrobe(owner);
     }
 
     private void ImportGameCache(OwnerInfo owner)

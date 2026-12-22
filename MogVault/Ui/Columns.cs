@@ -107,6 +107,23 @@ internal static class Columns
     }
 }
 
+internal static class ComboSearch
+{
+    private static string text = string.Empty;
+
+    public static void Draw()
+    {
+        if (ImGui.IsWindowAppearing())
+        {
+            text = string.Empty;
+            ImGui.SetKeyboardFocusHere();
+        }
+        Widgets.SearchField("##mvComboSearch", ref text, Underlings.Localization.Loc.G("Search"), -1);
+    }
+
+    public static bool Matches(string name) => name.Contains(text, StringComparison.CurrentCultureIgnoreCase);
+}
+
 internal static class Fit
 {
     public static float Combo(float minWidth, IEnumerable<string> options)

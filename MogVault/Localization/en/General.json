@@ -39,6 +39,7 @@
   "Container.HousingInteriorStoreroom": "House interior store room",
   "Container.HousingExteriorStoreroom": "House exterior store room",
   "Tooltip.Stored": "Owned: {0}",
+  "Search": "Search",
   "Tooltip.StoredBy": "Owned by {0}: {1}",
   "Tooltip.More": "+{0} more locations"
 }

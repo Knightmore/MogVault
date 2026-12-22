@@ -145,9 +145,12 @@ internal sealed class GlamourUI : ModuleUI
         using (var combo = ImRaii.Combo("##mvGlamourOwner", Array.Find(rows, r => r.Id == detailOwner)?.Name ?? string.Empty))
         {
             if (combo)
+            {
+                ComboSearch.Draw();
                 foreach (var row in rows.OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase))
-                    if (ImGui.Selectable($"{row.Name}##{row.Id}", detailOwner == row.Id))
+                    if (ComboSearch.Matches(row.Name) && ImGui.Selectable($"{row.Name}##{row.Id}", detailOwner == row.Id))
                         detailOwner = row.Id;
+            }
         }
 
         if (detailTab == OutfitsTab)

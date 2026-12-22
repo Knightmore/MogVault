@@ -144,10 +144,11 @@ internal sealed class CollectionsUI : ModuleUI
         {
             if (combo)
             {
+                ComboSearch.Draw();
                 if (ImGui.Selectable(allCharacters, detailOwner == 0))
                     detailOwner = 0;
                 foreach (var row in rows.OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase))
-                    if (ImGui.Selectable($"{row.Name}##{row.Id}", detailOwner == row.Id))
+                    if (ComboSearch.Matches(row.Name) && ImGui.Selectable($"{row.Name}##{row.Id}", detailOwner == row.Id))
                         detailOwner = row.Id;
             }
         }
@@ -193,7 +194,7 @@ internal sealed class CollectionsUI : ModuleUI
 
     private void DrawShopButton(CollectionSource source)
     {
-        var tooltip = toBuy is null ? T("SourcesLoading") : toBuy.Length == 0 ? T("ShopNothing") : string.Format(T("ShopTooltip"), toBuy.Length);
+        var tooltip = detailOwner == 0 ? T("ShopSelect") : toBuy is null ? T("SourcesLoading") : toBuy.Length == 0 ? T("ShopNothing") : string.Format(T("ShopTooltip"), toBuy.Length);
         if (!Widgets.Button(T("Shop") + "##mvShop", icon: FontAwesomeIcon.ShoppingCart, enabled: toBuy is { Length: > 0 }, tooltip: tooltip))
             return;
         KnightshopperIpc.OpenImportPreviewAsync($"MogVault {T(source.Kind.ToString())}", toBuy![..Math.Min(toBuy.Length, MaxShopRows)])
@@ -236,8 +237,8 @@ internal sealed class CollectionsUI : ModuleUI
             var owners = sets.Count(s => s is not null && s.Has(entry.RowId));
             if (owners > 0)
                 ownedCount++;
-            if (owners < holders.Length && sold is not null && Array.Find(Plugin.P!.Collections.ItemsFor(source.Kind, entry.RowId), sold.Contains) is var item and not 0)
-                buy.Add((item, (uint)(holders.Length - owners)));
+            if (detailOwner != 0 && holders.Length == 1 && owners == 0 && sold is not null && Array.Find(Plugin.P!.Collections.ItemsFor(source.Kind, entry.RowId), sold.Contains) is var item and not 0)
+                buy.Add((item, 1));
             if (filter == 1 && owners == 0 || filter == 2 && owners == holders.Length)
                 continue;
             if (market == 1 && !entry.Marketable || market == 2 && entry.Marketable)

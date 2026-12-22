@@ -17,6 +17,7 @@
   "Shop": "Buy missing",
   "ShopTooltip": "Sends the {0} missing items sold in shops to Knightshopper. It sorts them by currency, and you save the lists there.",
   "ShopNothing": "No missing item is sold in a shop.",
+  "ShopSelect": "Select a character to buy the items it is missing.",
   "OwnedCount": "{0} / {1} owned",
   "OwnedByAny": "{0} / {1} owned by at least one character",
   "Owned": "Owned",

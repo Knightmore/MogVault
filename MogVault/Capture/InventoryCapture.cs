@@ -81,6 +81,7 @@ internal sealed partial class InventoryCapture : IDisposable
         addonLifecycle.RegisterListener(AddonEvent.PostSetup, RetainerListAddon, OnRetainerListChanged);
         addonLifecycle.RegisterListener(AddonEvent.PostRefresh, RetainerListAddon, OnRetainerListChanged);
         addonLifecycle.RegisterListener(AddonEvent.PreFinalize, FreeCompanyWindow, OnFreeCompanyWindowClosing);
+        addonLifecycle.RegisterListener(AddonEvent.PostRequestedUpdate, WardrobeAddons, OnWardrobeRefreshed);
         sheetsLoaded = Task.Run(() => (QuestIds.Value, CabinetItems.Value, OutfitCatalog.All.Count));
         HookFreeCompanyPackets(interop);
         framework.Update += OnUpdate;
@@ -113,6 +114,7 @@ internal sealed partial class InventoryCapture : IDisposable
         addonLifecycle.UnregisterListener(AddonEvent.PostSetup, RetainerListAddon, OnRetainerListChanged);
         addonLifecycle.UnregisterListener(AddonEvent.PostRefresh, RetainerListAddon, OnRetainerListChanged);
         addonLifecycle.UnregisterListener(AddonEvent.PreFinalize, FreeCompanyWindow, OnFreeCompanyWindowClosing);
+        addonLifecycle.UnregisterListener(AddonEvent.PostRequestedUpdate, WardrobeAddons, OnWardrobeRefreshed);
         cts.Dispose();
     }
 
@@ -128,8 +130,6 @@ internal sealed partial class InventoryCapture : IDisposable
     private void OnLogout(int type, int code)
     {
         suspended = true;
-        dresserReloaded = false;
-        armoireReloaded = false;
         summonedRetainer = 0;
         lastIndoor = 0;
         Volatile.Write(ref currentCharacterId, 0);
@@ -201,7 +201,7 @@ internal sealed partial class InventoryCapture : IDisposable
             {
                 foreach (var type in dirtyPlayer)
                     CaptureOne(player, null, type);
-                CaptureArmoireSoon();
+                CaptureWardrobeSoon();
             }
             if (retainer)
                 CaptureGroup(Group.Retainer);

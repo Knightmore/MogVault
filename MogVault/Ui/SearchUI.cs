@@ -92,12 +92,13 @@ internal sealed class SearchUI : ModuleUI
         {
             if (combo)
             {
+                ComboSearch.Draw();
                 if (ImGui.Selectable(allCharacters, ownerFilter == 0))
                     SetOwner(0, now);
                 foreach (var c in snapshot.Characters)
                 {
                     var label = OwnerLabel(snapshot, c);
-                    if (ImGui.Selectable($"{label}##{c.Id}", ownerFilter == c.Id))
+                    if (ComboSearch.Matches(label) && ImGui.Selectable($"{label}##{c.Id}", ownerFilter == c.Id))
                         SetOwner(c.Id, now);
                 }
             }

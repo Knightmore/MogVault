@@ -18,6 +18,12 @@ internal sealed class MogVaultWindow(string version, string iconPath)
 {
     private static readonly IReadOnlyList<ChangelogEntry> Changelog =
     [
+        new("1.0.0.9",
+        [
+            "Buy missing needs a character selected and only adds the items that character is missing",
+            "Character dropdowns have a search field",
+            "Adjusted the armoire and glamour dresser to register faster",
+        ]),
         new("1.0.0.8",
         [
             "Fixed the armoire and glamour dresser losing items after switching characters. Open them once on each character to correct saved data",
