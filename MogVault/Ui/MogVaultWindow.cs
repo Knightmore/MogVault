@@ -18,6 +18,10 @@ internal sealed class MogVaultWindow(string version, string iconPath)
 {
     private static readonly IReadOnlyList<ChangelogEntry> Changelog =
     [
+        new("1.0.0.10",
+        [
+            "Other plugins can read your houses and when they were last entered",
+        ]),
         new("1.0.0.9",
         [
             "Buy missing needs a character selected and only adds the items that character is missing",

@@ -33,6 +33,7 @@ public static class MogVaultIpc
     public const string GetCompletedQuests = "MogVault.GetCompletedQuests";
     public const string GetOutfits = "MogVault.GetOutfits";
     public const string OwnerChanged = "MogVault.OwnerChanged";
+    public const string GetHouses = "MogVault.GetHouses";
 }
 
 public sealed class MogVaultClient : IDisposable
@@ -64,6 +65,7 @@ public sealed class MogVaultClient : IDisposable
     private readonly ICallGateSubscriber<ulong, string> getCompletedQuests;
     private readonly ICallGateSubscriber<ulong, string> getOutfits;
     private readonly ICallGateSubscriber<ulong, object> ownerChanged;
+    private readonly ICallGateSubscriber<string> getHouses;
 
     public MogVaultClient(IDalamudPluginInterface pi)
     {
@@ -89,6 +91,7 @@ public sealed class MogVaultClient : IDisposable
         getCompletedQuests = pi.GetIpcSubscriber<ulong, string>(MogVaultIpc.GetCompletedQuests);
         getOutfits = pi.GetIpcSubscriber<ulong, string>(MogVaultIpc.GetOutfits);
         ownerChanged = pi.GetIpcSubscriber<ulong, object>(MogVaultIpc.OwnerChanged);
+        getHouses = pi.GetIpcSubscriber<string>(MogVaultIpc.GetHouses);
 
         ready.Subscribe(OnReady);
         changed.Subscribe(OnChanged);
@@ -151,6 +154,8 @@ public sealed class MogVaultClient : IDisposable
 
     public OutfitsResponse? GetOutfits(ulong characterId = 0) =>
         Read<OutfitsResponse>(() => getOutfits.InvokeFunc(characterId));
+
+    public HousesResponse? GetHouses() => Read<HousesResponse>(getHouses.InvokeFunc);
 
     public void Dispose()
     {
@@ -223,6 +228,14 @@ public enum VesselKind : byte
 {
     Submersible = 0,
     Airship = 1,
+}
+
+public enum HouseKind : byte
+{
+    FreeCompanyEstate = 0,
+    PrivateChambers = 1,
+    PersonalEstate = 2,
+    Apartment = 6,
 }
 
 public sealed record QueryRequest(
@@ -309,3 +322,8 @@ public sealed record QuestsResponse(int ContractVersion, string? Error, DateTime
 public sealed record OutfitsResponse(int ContractVersion, string? Error, DateTime? UpdatedUtc, OutfitDto[] Outfits);
 
 public sealed record OutfitDto(uint SetItemId, bool Complete, uint[] OwnedPieces, uint[] MissingPieces);
+
+public sealed record HousesResponse(int ContractVersion, HouseDto[] Houses);
+
+public sealed record HouseDto(
+    ulong OwnerId, HouseKind Kind, ulong HouseId, ushort TerritoryTypeId, byte Ward, byte Plot, ushort Room, DateTime? LastEnteredUtc);

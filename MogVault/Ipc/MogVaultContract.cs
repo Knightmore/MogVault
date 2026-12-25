@@ -16,4 +16,5 @@ namespace MogVault.Contract;
 [JsonSerializable(typeof(TimersResponse))]
 [JsonSerializable(typeof(QuestsResponse))]
 [JsonSerializable(typeof(OutfitsResponse))]
+[JsonSerializable(typeof(HousesResponse))]
 public sealed partial class MogVaultJsonContext : JsonSerializerContext;

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using FFXIVClientStructs.FFXIV.Client.Game;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Ipc;
 using MogVault.Contract;
@@ -57,6 +58,7 @@ internal sealed class IpcService : IDisposable
         Register<ulong, uint, bool>(MogVaultIpc.IsQuestComplete, IsQuestComplete);
         Register<ulong, string>(MogVaultIpc.GetCompletedQuests, GetCompletedQuests);
         Register<ulong, string>(MogVaultIpc.GetOutfits, GetOutfits);
+        Register(MogVaultIpc.GetHouses, GetHouses);
     }
 
     public void RaiseChanged(ContainerUpdate[] updates, ulong[] owners)
@@ -190,6 +192,22 @@ internal sealed class IpcService : IDisposable
                 : new OutfitsResponse(MogVaultIpc.ContractVersion, null, Utc(data.UpdatedTicks),
                     [.. data.Sets.Select(s => (Set: s, Outfit: OutfitCatalog.Find(s.SetId))).Where(x => x.Outfit is not null).Select(x => ToDto(x.Outfit!, x.Set.Slots))]);
         return JsonSerializer.Serialize(response, MogVaultJsonContext.Default.OutfitsResponse);
+    }
+
+    private string GetHouses()
+    {
+        var houses = query.Current.Characters
+            .Where(o => o.Houses is not null)
+            .SelectMany(o => o.Houses!.Houses.Select(h => ToDto(o.Id, h)))
+            .ToArray();
+        return JsonSerializer.Serialize(new HousesResponse(MogVaultIpc.ContractVersion, houses), MogVaultJsonContext.Default.HousesResponse);
+    }
+
+    private static HouseDto ToDto(ulong ownerId, House house)
+    {
+        HouseId id = house.Id;
+        return new HouseDto(ownerId, (HouseKind)house.Type, house.Id, id.TerritoryTypeId, (byte)(id.WardIndex + 1),
+            id.IsApartment ? (byte)0 : (byte)(id.PlotIndex + 1), (ushort)id.RoomNumber, house.EnteredTicks == 0 ? null : Utc(house.EnteredTicks));
     }
 
     private static OutfitDto ToDto(Outfit outfit, ushort slots)
