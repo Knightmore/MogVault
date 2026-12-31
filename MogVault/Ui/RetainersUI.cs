@@ -25,7 +25,7 @@ internal sealed class RetainersUI : ModuleUI
         (ContainerType.RetainerMarket, "SectionMarket"),
     ];
 
-    private long rowsKey = -1;
+    private (long Snapshot, bool FullJobNames) rowsKey = (-1, false);
     private Row[] rows = [];
     private bool sortDirty;
     private readonly HashSet<ulong> expanded = [];
@@ -54,7 +54,7 @@ internal sealed class RetainersUI : ModuleUI
         ImGui.TableSetupScrollFreeze(0, 1);
         ImGui.TableSetupColumn(T("Character"), Columns.Pinned | ImGuiTableColumnFlags.WidthStretch);
         ImGui.TableSetupColumn(T("Retainer"), ImGuiTableColumnFlags.WidthStretch);
-        Columns.Fixed(T("Job"), "BTN 100");
+        Columns.Fixed(T("Job"), rows.Select(r => r.Job).MaxBy(t => ImGui.CalcTextSize(t).X) ?? "-");
         Columns.Icon(T("Gil"), GameText.ItemIcon(1), "999,999,999");
         Columns.Icon(T("Items"), InventoryIcon, "175/175");
         Columns.Icon(T("Venture"), GameText.ItemIcon(VentureItem), "23h 59m");
@@ -160,9 +160,10 @@ internal sealed class RetainersUI : ModuleUI
     private void Refresh()
     {
         var snapshot = Plugin.P!.Query.Current;
-        if (Names.Key(snapshot) == rowsKey)
+        var key = (Names.Key(snapshot), Plugin.P!.UseFullJobNames);
+        if (key == rowsKey)
             return;
-        rowsKey = Names.Key(snapshot);
+        rowsKey = key;
         contents.Clear();
         var me = Plugin.P!.CurrentCharacterId;
         rows = snapshot.Characters

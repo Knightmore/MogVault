@@ -36,6 +36,65 @@ public sealed class Plugin : IDalamudPlugin
     private readonly WindowSystem windows = new(Name);
     private readonly MogVaultWindow window;
 
+    internal string[] Languages { get; }
+    internal string ActiveLanguage { get; private set; } = string.Empty;
+    internal bool UseFullJobNames { get; private set; }
+    private volatile bool languageChanged;
+
+    private void LoadLanguage(string language)
+    {
+        Loc.Load(language);
+        ActiveLanguage = language;
+        UseFullJobNames = language.Split('-', '_')[0].Equals("zh", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string ResolveLanguage(string[] languages, string language)
+    {
+        var tag = language.Trim().Replace('_', '-');
+        while (tag.Length > 0)
+        {
+            var match = languages.FirstOrDefault(code =>
+                code.Replace('_', '-').Equals(tag, StringComparison.OrdinalIgnoreCase));
+            if (match != null)
+                return match;
+
+            var separator = tag.LastIndexOf('-');
+            if (separator < 0)
+                break;
+            tag = tag[..separator];
+        }
+
+        return "en";
+    }
+
+    internal void SetLanguage(string? language)
+    {
+        Config.Language = language;
+        SaveConfig();
+        languageChanged = true;
+    }
+
+    private void OnLanguageChanged(string language) => languageChanged = true;
+
+    private void Draw()
+    {
+        // Switch between frames so all controls use the same language.
+        if (languageChanged)
+        {
+            languageChanged = false;
+            var next = ResolveLanguage(Languages, Config.Language ?? pi.UiLanguage);
+            if (next != ActiveLanguage)
+            {
+                LoadLanguage(next);
+                CollectionSources.ResetLanguage();
+                foreach (var search in ModuleRegistry.Instances.OfType<SearchUI>())
+                    search.Reset();
+            }
+        }
+
+        windows.Draw();
+    }
+
     public Plugin(
         IDalamudPluginInterface pi, IGameInventory inventory, IFramework framework, IClientState clientState,
         IPlayerState playerState, IAddonLifecycle addonLifecycle, IGameGui gameGui, ICommandManager commands, IDataManager data,
@@ -49,8 +108,14 @@ public sealed class Plugin : IDalamudPlugin
         this.log = log;
         UnderlingsSvc.Init(pi);
         Chat.Init(Name);
-        Loc.Load("en");
+        var localization = Path.Combine(pi.AssemblyLocation.DirectoryName!, "Localization");
+        Languages = Directory.Exists(localization)
+            ? new DirectoryInfo(localization).GetDirectories()
+                .Where(dir => dir.EnumerateFiles("*.json").Any())
+                .Select(dir => dir.Name).Order(StringComparer.OrdinalIgnoreCase).ToArray()
+            : ["en"];
         Config = pi.GetPluginConfig() as Configuration ?? new Configuration();
+        LoadLanguage(ResolveLanguage(Languages, Config.Language ?? pi.UiLanguage));
         if (Config.NameSeed == 0)
         {
             Config.NameSeed = (ulong)Random.Shared.NextInt64(1, long.MaxValue);
@@ -76,7 +141,8 @@ public sealed class Plugin : IDalamudPlugin
             Path.Combine(pi.AssemblyLocation.Directory!.FullName, "Images", "MogVault.png"));
         windows.AddWindow(window);
 
-        pi.UiBuilder.Draw += windows.Draw;
+        pi.LanguageChanged += OnLanguageChanged;
+        pi.UiBuilder.Draw += Draw;
         pi.UiBuilder.OpenMainUi += window.Toggle;
         pi.UiBuilder.OpenConfigUi += OpenSettings;
         commands.AddHandler(Command, new CommandInfo(OnCommand)
@@ -100,7 +166,8 @@ public sealed class Plugin : IDalamudPlugin
     public void Dispose()
     {
         commands.RemoveHandler(Command);
-        pi.UiBuilder.Draw -= windows.Draw;
+        pi.LanguageChanged -= OnLanguageChanged;
+        pi.UiBuilder.Draw -= Draw;
         pi.UiBuilder.OpenMainUi -= window.Toggle;
         pi.UiBuilder.OpenConfigUi -= OpenSettings;
         windows.RemoveAllWindows();
