@@ -49,7 +49,7 @@ internal sealed class JobsUI : ModuleUI
         ImGui.TableSetupScrollFreeze(1, 1);
         ImGui.TableSetupColumn(T("Character"), Columns.Pinned | ImGuiTableColumnFlags.WidthFixed, nameWidth);
         foreach (var job in columns)
-            Columns.CompactIcon(job.Abbreviation, JobIconBase + job.RowId, fits, LevelSample, ImGuiTableColumnFlags.PreferSortDescending, job.Name);
+            Columns.CompactIcon(Plugin.P!.UseFullJobNames ? job.Name : job.Abbreviation, JobIconBase + job.RowId, fits, LevelSample, ImGuiTableColumnFlags.PreferSortDescending, job.Name);
         Columns.HeadersRow();
 
         TableSort.Apply(ref rows, ref sortDirty, r => r.Mine, (r, column) =>

@@ -41,5 +41,16 @@
   "Tooltip.Stored": "Owned: {0}",
   "Search": "Search",
   "Tooltip.StoredBy": "Owned by {0}: {1}",
-  "Tooltip.More": "+{0} more locations"
+  "Tooltip.More": "+{0} more locations",
+  "UI.V2.Home": "Home",
+  "UI.V2.Search": "Search",
+  "UI.V2.Pinned": "Pinned",
+  "UI.V2.NoPins": "Pin features with the pin button on their page to keep them here.",
+  "UI.V2.AllFeatures": "All features",
+  "UI.V2.SearchResults": "{0} result(s) for \"{1}\"",
+  "UI.V2.SearchOrRun": "Search or run a feature",
+  "UI.V2.Results": "Results",
+  "UI.V2.All": "All",
+  "UI.V2.Ready": "Ready",
+  "UI.V2.NeedsSetup": "Needs setup"
 }

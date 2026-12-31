@@ -1,0 +1,18 @@
+{
+  "Description": "各角色的部队、职业、主线进度和金币。",
+  "Summary": "共 {0} 个角色，{1} 金币",
+  "Empty": "暂无角色数据。请分别登录每个角色一次。",
+  "Character": "角色",
+  "World": "服务器",
+  "FreeCompany": "部队",
+  "OpenFreeCompany": "在部队页面查看",
+  "Job": "职业",
+  "Msq": "主线进度",
+  "Gil": "金币",
+  "RetainerGil": "雇员金币",
+  "Total": "合计",
+  "Updated": "更新时间",
+  "Delete": "按住 Ctrl 和 Shift 并点击，从 MogVault 删除该角色及其雇员的数据",
+  "DeleteColumn": "删除",
+  "DeleteCurrent": "当前登录的角色"
+}

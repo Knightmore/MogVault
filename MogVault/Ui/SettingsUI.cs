@@ -1,5 +1,7 @@
 using Dalamud.Bindings.ImGui;
 using System.Numerics;
+using System.Globalization;
+using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface;
 using Lumina.Excel.Sheets;
 using Underlings.Modules;
@@ -22,11 +24,42 @@ internal sealed class SettingsUI : ModuleUI
             ? new Vector4(row.Dark >> 24 & 0xFF, row.Dark >> 16 & 0xFF, row.Dark >> 8 & 0xFF, 0xFF) / 0xFF
             : Vector4.One;
 
+    private static string LanguageName(string code)
+    {
+        try
+        {
+            var tag = code.Replace('_', '-');
+            return CultureInfo.GetCultureInfo(tag == "zh" ? "zh-Hans" : tag).NativeName;
+        }
+        catch (CultureNotFoundException)
+        {
+            return code;
+        }
+    }
+
+    private void DrawLanguage(Plugin plugin)
+    {
+        var current = plugin.Config.Language == null ? null : plugin.ActiveLanguage;
+        var automatic = T("FollowDalamud");
+        ImGui.SetNextItemWidth(-1);
+        using var combo = ImRaii.Combo("##mvLanguage", current == null ? automatic : LanguageName(current));
+        if (!combo)
+            return;
+
+        if (ImGui.Selectable(automatic, current == null))
+            plugin.SetLanguage(null);
+        foreach (var code in plugin.Languages)
+            if (ImGui.Selectable($"{LanguageName(code)}##{code}", current == code))
+                plugin.SetLanguage(code);
+    }
+
     public override void Draw()
     {
         var plugin = Plugin.P!;
         Widgets.Card(T("Display"), () =>
         {
+            Widgets.FieldRow(T("Language"), () => DrawLanguage(plugin), 220f, T("LanguageHint"));
+
             Widgets.FieldRow(T("StaleDays"), () =>
             {
                 var days = plugin.Config.StaleDays;

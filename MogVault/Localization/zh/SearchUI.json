@@ -1,0 +1,15 @@
+{
+  "Description": "在各角色、雇员和部队储物柜中查找物品。",
+  "SearchHint": "物品名称（留空显示全部）",
+  "AllCharacters": "所有角色",
+  "AllContainers": "所有存放位置",
+  "HqOnly": "仅优质（HQ）",
+  "Searching": "正在搜索…",
+  "SearchFailed": "搜索失败，请查看 /xllog。",
+  "ColumnItem": "物品 / 存放位置",
+  "ColumnQty": "数量",
+  "ColumnVendor": "售店总价",
+  "ColumnVendorTooltip": "全部出售给 NPC 可获得的金币（计入优质物品和已镶嵌的魔晶石）",
+  "ColumnUpdated": "更新时间",
+  "Stale": "数据已过期"
+}

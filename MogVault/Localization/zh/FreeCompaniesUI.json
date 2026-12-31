@@ -1,0 +1,23 @@
+{
+  "Description": "各部队的等级、所属大国防联军声望、成员、储物柜金币和部队战绩。",
+  "Help": "登录时更新部队战绩、等级进度和声望。打开部队窗口后更新成立日期和三大国防联军的声望，打开成员列表后更新成员名称。",
+  "Empty": "暂无部队数据。请登录已加入部队的角色。",
+  "FreeCompany": "部队",
+  "World": "服务器",
+  "Rank": "等级",
+  "GrandCompany": "大国防联军",
+  "Members": "成员",
+  "ChestGil": "储物柜金币",
+  "Credits": "部队战绩",
+  "Characters": "角色",
+  "Updated": "更新时间",
+  "Founded": "成立日期",
+  "DaysAgo": "{0:N0} 天前",
+  "RankProgress": "升至 {2} 级的进度 {0:N0} / {1:N0}",
+  "StandingLine": "{0}：{1}（{2}%）",
+  "Ignore": "按住 Ctrl 和 Shift 并点击可忽略此部队。已保存的数据将被删除，后续也不再记录。可在设置中恢复记录。",
+  "Delete": "按住 Ctrl 和 Shift 并点击，从 MogVault 删除此部队的数据",
+  "DeleteColumn": "删除",
+  "IgnoreColumn": "忽略",
+  "DeleteCurrent": "当前角色所属的部队"
+}

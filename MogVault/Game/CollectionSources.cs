@@ -26,6 +26,12 @@ internal sealed class CollectionSources(IDataManager data, IFramework framework,
     private readonly Dictionary<(CollectionKind, uint), string[]> cache = [];
     private Task<Index>? index;
 
+    public void ResetLanguage()
+    {
+        cache.Clear();
+        index = null;
+    }
+
     public string[]? For(CollectionKind kind, uint rowId)
     {
         index ??= Load();

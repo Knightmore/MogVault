@@ -1,0 +1,17 @@
+{
+  "Description": "潜水艇和飞空艇的返航倒计时。",
+  "Help": "任一角色在部队工房操作航行管制面板时更新。",
+  "Summary": "共 {0} 艘，{1} 艘已返航",
+  "Empty": "暂无航行数据。请在部队工房操作一次航行管制面板。",
+  "FreeCompany": "部队",
+  "OpenFreeCompany": "在部队页面查看",
+  "Type": "类型",
+  "Submersible": "潜水艇",
+  "Airship": "飞空艇",
+  "Vessel": "名称",
+  "Rank": "等级",
+  "Return": "返航时间",
+  "Docked": "停泊中",
+  "Back": "已返航",
+  "Updated": "更新时间"
+}

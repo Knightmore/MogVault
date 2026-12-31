@@ -31,7 +31,12 @@ internal sealed class SearchUI : ModuleUI
     private bool hqOnly;
     private long dueAt;
     private Task? running;
-    private ResultView? view;
+    private sealed class SearchResults
+    {
+        public volatile ResultView? View;
+    }
+
+    private SearchResults results = new();
     private ResultView? shown;
     private ResultGroup[] groups = [];
     private bool rowsDirty;
@@ -44,7 +49,8 @@ internal sealed class SearchUI : ModuleUI
     public void Reset()
     {
         search.ReleaseNames();
-        Volatile.Write(ref view, null);
+        // An in-flight search can only publish to its original results object.
+        results = new();
         shown = null;
         groups = [];
         rows.Clear();
@@ -60,7 +66,7 @@ internal sealed class SearchUI : ModuleUI
 
         DrawFilters(now);
 
-        var current = Volatile.Read(ref view);
+        var current = results.View;
         if (dueAt == 0 && running is not { IsCompleted: false } && (current is null || current.Key != Names.Key(query.Current)))
             dueAt = now;
         if (dueAt != 0 && now >= dueAt && running is not { IsCompleted: false })
@@ -151,16 +157,17 @@ internal sealed class SearchUI : ModuleUI
         var filter = new QueryFilter(hqOnly ? true : null, ownerFilter == 0 ? null : ownerFilter, typeFilter);
         var staleDays = Plugin.P!.Config.StaleDays;
         var failed = T("SearchFailed");
+        var target = results;
         running = Task.Run(() =>
         {
             try
             {
-                Volatile.Write(ref view, search.Run(term, filter, staleDays));
+                target.View = search.Run(term, filter, staleDays);
             }
             catch (Exception ex)
             {
                 UnderlingsSvc.Log.Error(ex, "MogVault search failed.");
-                Volatile.Write(ref view, new ResultView(Names.Key(query.Current), [], failed));
+                target.View = new ResultView(Names.Key(query.Current), [], failed);
             }
         });
     }

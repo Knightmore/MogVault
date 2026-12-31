@@ -13,8 +13,14 @@ internal static class GameText
     public static string Quest(ushort id) =>
         id == 0 ? "-" : UnderlingsSvc.Data.GetExcelSheet<Quest>().GetRowOrDefault(QuestSheetOffset + id)?.Name.ExtractText() ?? $"#{id}";
 
-    public static string ClassJob(byte id) =>
-        UnderlingsSvc.Data.GetExcelSheet<ClassJob>().GetRowOrDefault(id)?.Abbreviation.ExtractText() ?? "?";
+    public static string ClassJob(byte id)
+    {
+        if (UnderlingsSvc.Data.GetExcelSheet<ClassJob>().GetRowOrDefault(id) is not { } job)
+            return "?";
+
+        return Plugin.P!.UseFullJobNames && job.Name.ExtractText() is { Length: > 0 } name
+            ? name : job.Abbreviation.ExtractText();
+    }
 
     public static string Item(uint id) =>
         UnderlingsSvc.Data.GetExcelSheet<Item>().GetRowOrDefault(id)?.Name.ExtractText() ?? $"#{id}";

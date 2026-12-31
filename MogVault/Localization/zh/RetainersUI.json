@@ -1,0 +1,21 @@
+{
+  "Description": "各雇员的金币、物品和探险剩余时间。",
+  "Help": "使用传唤铃时更新。",
+  "Summary": "共 {0} 名雇员，{1} 名已完成探险",
+  "Empty": "暂无雇员数据。请用每个角色分别使用一次传唤铃。",
+  "Character": "角色",
+  "Retainer": "雇员",
+  "Job": "职业",
+  "Gil": "金币",
+  "Items": "物品",
+  "Venture": "雇员探险",
+  "VentureDone": "已完成",
+  "Unavailable": "无法传唤",
+  "UnavailableHint": "该雇员仍在传唤铃列表中，但暂时无法传唤（例如额外雇员服务已到期）。已保留上次记录的物品。",
+  "Updated": "更新时间",
+  "SectionBags": "背包（{0}）",
+  "SectionEquipped": "已装备（{0}）",
+  "SectionCrystals": "水晶（{0}）",
+  "SectionMarket": "市场在售（{0}）",
+  "NoItems": "尚未记录物品。请使用传唤铃传唤该雇员一次。"
+}

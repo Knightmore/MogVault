@@ -12,7 +12,7 @@ internal sealed class CharactersUI : ModuleUI
 {
     private const uint Gil = 1;
 
-    private long rowsKey = -1;
+    private (long Snapshot, bool FullJobNames) rowsKey = (-1, false);
     private Row[] rows = [];
 
     public override string Name => "Characters";
@@ -38,7 +38,7 @@ internal sealed class CharactersUI : ModuleUI
         ImGui.TableSetupColumn(T("Character"), Columns.Pinned | ImGuiTableColumnFlags.WidthStretch);
         Columns.Fixed(T("World"), "Excalibur");
         Columns.Fixed(T("FreeCompany"), rows.Select(r => r.FreeCompany).MaxBy(t => ImGui.CalcTextSize(t).X) ?? "-");
-        Columns.Fixed(T("Job"), "DNC 100");
+        Columns.Fixed(T("Job"), rows.Select(r => r.Job).MaxBy(t => ImGui.CalcTextSize(t).X) ?? "-");
         ImGui.TableSetupColumn(T("Msq"), ImGuiTableColumnFlags.WidthStretch);
         Columns.Icon(T("Gil"), GameText.ItemIcon(1), "999,999,999");
         Columns.Icon(T("RetainerGil"), FontAwesomeIcon.UserTie, "9,999,999,999");
@@ -101,9 +101,10 @@ internal sealed class CharactersUI : ModuleUI
     {
         var query = Plugin.P!.Query;
         var snapshot = query.Current;
-        if (Names.Key(snapshot) == rowsKey)
+        var key = (Names.Key(snapshot), Plugin.P!.UseFullJobNames);
+        if (key == rowsKey)
             return;
-        rowsKey = Names.Key(snapshot);
+        rowsKey = key;
         var me = Plugin.P!.CurrentCharacterId;
         rows = snapshot.Characters
             .Where(c => c.Kind == OwnerKind.Character)

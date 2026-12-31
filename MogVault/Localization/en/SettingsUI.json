@@ -1,6 +1,9 @@
 {
   "Description": "Display, cleanup and backup options.",
   "Display": "Display",
+  "Language": "Language",
+  "FollowDalamud": "Follow Dalamud",
+  "LanguageHint": "Changes the MogVault interface. Game data keeps the game language.",
   "StaleDays": "Stale after (days)",
   "StaleDaysHint": "Locations not refreshed for this many days are marked stale.",
   "HideNames": "Hide names",
